@@ -2600,5 +2600,50 @@ html[data-theme="light"] .home-featured .ledger-poster {
     margin-top: auto;
   }
 
+  /* The empty bench used to be an 8rem inventory hole. Drawing the specimen
+     then added a 16:9 plate, a line of copy, and the foot, and the articles
+     band below jumped. Hold the icon row and that card before the list
+     arrives. The placeholder uses the same padding, gap, plate ratio, and
+     foot as the card, and it is removed once the specimen element exists. */
+  .home-project-inventory:empty {
+    min-height: var(--home-icon-btn-size);
+  }
+
+  .home-project-specimen-slot:empty {
+    box-sizing: border-box;
+    width: 100%;
+    padding: var(--space-md);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    border-top: 2px solid transparent;
+  }
+
+  .home-project-specimen-slot:empty::before {
+    content: "";
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    flex: 0 0 auto;
+  }
+
+  .home-project-specimen-slot:empty::after {
+    content: "";
+    display: block;
+    flex: 0 0 auto;
+    /* Figure title under the plate, one body line, and the specimen foot.
+       The plate itself is the ::before box. Gaps match the card. */
+    height: calc(
+      var(--space-md)
+      + var(--type-card-lg) * 1.2
+      + var(--space-sm)
+      + var(--type-body) * var(--leading-body)
+      + var(--space-sm)
+      + var(--space-md)
+      + var(--type-cta) * 1.45
+      + 0.3rem
+    );
+  }
+
 }
 

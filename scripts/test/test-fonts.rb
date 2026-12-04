@@ -103,6 +103,24 @@ spec = ROOT.join("docs/spec.md").read
 fail!("spec is missing PLT-AC-30") unless spec.include?("PLT-AC-30")
 fail!("configuration reference omits pandorga.fonts") unless ROOT.join("docs/configuration.md").read.include?("pandorga.fonts")
 
+# PLT-AC-120. Untuned fallbacks (Ancizar Sans at 100%) reflow the home when
+# the web face swaps in. The percentages are the measured width ratios.
+base_css = ROOT.join("assets/css/base.css").read
+{
+  "Pandorga Ancizar Sans Fallback" => ["size-adjust: 86.18%", "ascent-override: 104.43%", "descent-override: 34.81%"],
+  "Pandorga Ancizar Fallback" => ["size-adjust: 105.72%", "ascent-override: 85.13%", "descent-override: 28.38%"],
+  "Pandorga Label Fallback" => ["size-adjust: 112.98%", "ascent-override: 86.22%", "descent-override: 24.76%"]
+}.each do |family, decls|
+  block = base_css[/font-family:\s*"#{Regexp.escape(family)}";.*?line-gap-override:\s*0%;/m]
+  fail!("#{family} metric block missing") unless block
+  decls.each do |decl|
+    fail!("#{family} missing #{decl}") unless block.include?(decl)
+  end
+end
+fail!("text faces no longer use display=swap") unless DEFAULT_HREF.include?("display=swap")
+fail!("hero summary left the 65ch measure") unless ROOT.join("assets/css/ledger/home.css").read.include?("max-width: 65ch")
+fail!("spec is missing PLT-AC-120") unless spec.include?("PLT-AC-120")
+
 puts "PASS test-fonts"
 
 theme_vars = File.read(File.expand_path("../../_includes/theme/theme-vars.html", __dir__))
