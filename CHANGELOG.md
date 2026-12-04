@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 2.4.1
+
 - Home fallbacks for Ancizar Sans and Ancizar Serif use the measured width
   of those faces (weight 300 for the reading face, weight 400 for titles),
   so a font swap does not change the line count under the hero.
