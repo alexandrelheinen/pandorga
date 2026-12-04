@@ -13,6 +13,21 @@ is `Pandorga::VERSION` (`lib/pandorga/version.rb`).
 
 Read [CHANGELOG.md](../CHANGELOG.md) before you bump.
 
+## Listing clip, reading menu, and home bench (2.4.1)
+
+Bug fix only. No config change.
+
+- The articles featured card stays inside a 390px column.
+- The reading-size menu stays in the viewport, below the sticky header.
+- Long prose links wrap. Wide math and tables scroll in their own box.
+- Studio allows an origin only when the host is exactly `localhost`,
+  `127.0.0.1`, or `::1`, or when the origin is listed exactly. Clerk's
+  JWKS is cached for 10 minutes. A token without `exp` is rejected, and
+  `iss` is checked when `CLERK_JWT_ISSUER` is set.
+- From 1024px the home projects bench reserves the specimen card before
+  the list is drawn. Ancizar Sans and Ancizar Serif fallbacks use the
+  measured widths of those faces.
+
 ## Studio marks and reading-face italic (2.4.0)
 
 Backward compatible. The visual editor saves italic as `_word_` and still
@@ -355,7 +370,7 @@ Consumer sites should pin a release tag, not `main`:
 gem "pandorga", "~> 2.0"
 
 # Or pin a GitHub release tag
-gem "pandorga", github: "alexandrelheinen/pandorga", tag: "v2.4.0"
+gem "pandorga", github: "alexandrelheinen/pandorga", tag: "v2.4.1"
 ```
 
 After a bump, run `bundle update pandorga` and commit `Gemfile.lock`. Host
@@ -405,7 +420,7 @@ Manual publish (optional, local MFA may apply):
 
 ```bash
 mise exec -- gem build pandorga.gemspec
-mise exec -- gem push pandorga-2.4.0.gem
+mise exec -- gem push pandorga-2.4.1.gem
 ```
 
 ## Android shell (1.2+)
