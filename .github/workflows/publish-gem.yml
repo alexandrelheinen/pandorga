@@ -21,7 +21,9 @@ concurrency:
 
 jobs:
   lighthouse:
-    runs-on: ubuntu-latest
+    # ubuntu-latest is 26.04, and ruby-builder has no 3.4.4 package for it.
+    # Pages and .ruby-version stay on 3.4.4, which is still built for 24.04.
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:
@@ -51,7 +53,8 @@ jobs:
     # A bare tag push is the score gate. Publishing the gem stays on the
     # release event and on a manual run.
     if: github.event_name != 'push'
-    runs-on: ubuntu-latest
+    # Same runner as the lighthouse job: Ruby 3.4.4 is built for 24.04.
+    runs-on: ubuntu-24.04
     # Must match the GitHub Environment name configured on RubyGems.org
     # (Trusted Publishing → Environment: release).
     environment: release
