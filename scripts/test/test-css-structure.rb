@@ -210,6 +210,54 @@ require_declarations(
   ".grid.text-detail-grid > *", ["min-width: 0"]
 )
 
+# PLT-AC-115. A 16:9 plate with a fixed height must not set the featured
+# card's min-content wider than the phone column. The lead scrolls inside
+# itself today (overflow: hidden) and clips the title and the Read control.
+writing_sheet = strip_comments(File.read(CSS_ROOT.join("ledger/writing.css")))
+require_declarations(
+  errors, "assets/css/ledger/writing.css", writing_sheet,
+  ".writing-index .writing-lead-inner", ["min-width: 0", "grid-template-columns: minmax(0, 1fr)"]
+)
+require_declarations(
+  errors, "assets/css/ledger/writing.css", writing_sheet,
+  ".writing-index .writing-lead-body", ["min-width: 0"]
+)
+require_declarations(
+  errors, "assets/css/ledger/writing.css", writing_sheet,
+  ".writing-index .writing-lead-media", ["min-width: 0"]
+)
+require_declarations(
+  errors, "assets/css/ledger/writing.css", writing_sheet,
+  ".writing-index .writing-lead-media .ledger-poster img", ["min-width: 0", "max-width: 100%"]
+)
+
+# PLT-AC-117. A long URL in prose is min-content unless the link may break
+# anywhere. Display and inline math already scroll; they also need min-width
+# 0 so the equation's min-content cannot widen the column.
+link_sheet = strip_comments(File.read(CSS_ROOT.join("global-link.css")))
+["p a", ".article-content a", ".description a"].each do |selector|
+  require_declarations(
+    errors, "assets/css/global-link.css", link_sheet,
+    selector, ["overflow-wrap: anywhere"]
+  )
+end
+require_declarations(
+  errors, "assets/css/article.css", article_sheet,
+  ".article-content .math-display", math_box + ["min-width: 0"]
+)
+require_declarations(
+  errors, "assets/css/article.css", article_sheet,
+  '.article-content mjx-container[display="true"]', math_box + ["min-width: 0"]
+)
+require_declarations(
+  errors, "assets/css/article.css", article_sheet,
+  '.article-content mjx-container[jax][display="true"]', math_box + ["min-width: 0"]
+)
+require_declarations(
+  errors, "assets/css/article.css", article_sheet,
+  ".article-content table", ["max-width: 100%", "min-width: 0"]
+)
+
 sheets.each do |path|
   relative = Pathname.new(path).relative_path_from(REPO_ROOT)
   cleaned = strip_noise(File.read(path))

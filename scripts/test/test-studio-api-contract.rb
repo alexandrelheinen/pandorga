@@ -134,6 +134,12 @@ check!(!gh_src.include?(owner_repo),
        "github helper must not default GITHUB_REPO to a personal repo")
 check!(api_src.include?("STUDIO_ALLOWED_ORIGINS"),
        "API CORS must read STUDIO_ALLOWED_ORIGINS")
+check!(api_src.include?("function originAllowed"),
+       "API CORS must decide with originAllowed (PLT-AC-118)")
+check!(!api_src.include?('origin.includes("localhost")'),
+       "API CORS must not allow any origin that contains localhost")
+check!(!api_src.include?('origin.includes("127.0.0.1")'),
+       "API CORS must not allow any origin that contains 127.0.0.1")
 owner_slug = %w[alexandre lheinen].join
 check!(!api_src.include?("origin.includes(\"#{owner_slug}\")"),
        "API CORS must not allow any origin containing the owner slug")
