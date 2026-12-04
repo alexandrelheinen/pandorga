@@ -118,6 +118,7 @@
   .article-content mjx-container[jax]:not([display="true"]) {
     display: inline-block;
     max-width: 100%;
+    min-width: 0;
     overflow-x: auto;
     overflow-y: hidden;
     vertical-align: baseline;
@@ -141,6 +142,7 @@
 .article-content .math-display {
   display: block;
   max-width: 100%;
+  min-width: 0;
   /* The bottom gap is the paragraph gap `.article-content p` sets in
      ledger/detail.css; the top gap is left to the previous block, exactly as
      it is between two paragraphs. The negative top margin hands back the
@@ -172,6 +174,7 @@
   margin: 0;
   padding: 1.25rem 0;
   max-width: 100%;
+  min-width: 0;
   overflow-x: auto;
   overflow-y: hidden;
   text-align: center;
@@ -187,6 +190,7 @@
 .article-content mjx-container[jax][display="true"] {
   display: block;
   max-width: 100%;
+  min-width: 0;
   overflow-x: auto;
   overflow-y: hidden;
   text-align: center;
@@ -713,6 +717,7 @@ body.figure-lightbox-open {
 .article-content table {
   width: 100%;
   max-width: 100%;
+  min-width: 0;
   border-collapse: collapse;
   margin-bottom: 1.5rem;
   font-size: var(--type-dek);

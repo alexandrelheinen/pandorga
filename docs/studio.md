@@ -7,6 +7,20 @@ with:
 bundle exec pandorga install-functions
 ```
 
+## Authentication
+
+The Function verifies a Clerk session JWT before any route. It caches that
+instance's JWKS for 10 minutes. A token with no numeric `exp` is rejected.
+When `CLERK_JWT_ISSUER` is set, the token `iss` must equal it (one trailing
+slash is ignored). Leave `CLERK_JWT_ISSUER` unset on a development instance
+that only configures `CLERK_FRONTEND_API` for the key set; those tokens still
+sign in. `STUDIO_DEV_BYPASS=1` is ignored when `ENVIRONMENT` is `production`.
+
+`Access-Control-Allow-Origin` is the request origin only when the host is
+exactly `localhost`, `127.0.0.1`, or `::1` (any port, http or https), or when
+the origin is listed exactly in `STUDIO_ALLOWED_ORIGINS`. An origin that
+merely contains one of those strings is refused.
+
 ## Required environment
 
 | Variable | Notes |

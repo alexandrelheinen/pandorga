@@ -63,7 +63,17 @@
   position: relative;
   z-index: 1;
   display: grid;
+  /* One column that can shrink. A 16:9 plate at a fixed height (11rem × 16/9
+     is about 344px) used to set the column's minimum, and overflow: hidden
+     on the card then clipped the title and the Read control at 390px. */
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   gap: var(--space-lg);
+}
+
+.writing-index .writing-lead-body,
+.writing-index .writing-lead-media {
+  min-width: 0;
 }
 
 /* On a phone the plate leads the panel, at a width that still leaves the title
@@ -226,6 +236,8 @@ html[data-theme="light"] .writing-index .writing-lead-media .ledger-poster {
 
 .writing-index .writing-lead-media .ledger-poster img {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   height: 100%;
   object-fit: cover;
   filter: saturate(0.9) contrast(1.02);

@@ -239,7 +239,11 @@ a.back-link .material-symbols-outlined {
   flex-direction: column;
   gap: 0.1rem;
   min-width: 100%;
-  max-height: min(14.5rem, 70vh);
+  /* Nine steps are about 272px. 14.5rem (about 255px at the 110% root)
+     cut the last step in half. 18rem fits them; a short viewport scrolls
+     inside the menu. The runtime then caps this to the room above or below
+     the control so the list stays under the sticky header. */
+  max-height: min(18rem, calc(100vh - 5.5rem));
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 0.35rem;
@@ -248,15 +252,6 @@ a.back-link .material-symbols-outlined {
   border-radius: var(--radius-card);
   box-shadow: 0 0.45rem 1.1rem color-mix(in srgb, var(--color-on-surface) 12%, transparent);
   scrollbar-width: thin;
-}
-
-/* On the stacked mobile dossier the actions sit near the plate floor, so the
-   menu opens upward into the panel instead of vanishing under the next block. */
-@media (max-width: 767px) {
-  .detail-type-size-menu {
-    top: auto;
-    bottom: calc(100% + 0.35rem);
-  }
 }
 
 .detail-type-size-menu[hidden] {

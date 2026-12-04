@@ -9,6 +9,13 @@ function parseAllowlist(raw) {
     .filter(Boolean);
 }
 
+const JWKS_TTL_MS = 10 * 60 * 1000;
+let jwksCache = null;
+
+function configuredIssuer(env) {
+  return String(env.CLERK_JWT_ISSUER || "").trim().replace(/\/$/, "");
+}
+
 async function fetchJwks(publishableOrSecretHint, env) {
   // Prefer explicit issuer; fall back to Clerk Frontend API from publishable key.
   const issuer =
@@ -19,9 +26,15 @@ async function fetchJwks(publishableOrSecretHint, env) {
     throw new Error("CLERK_JWT_ISSUER or CLERK_PUBLISHABLE_KEY required");
   }
   const base = issuer.replace(/\/$/, "");
+  const now = Date.now();
+  if (jwksCache && jwksCache.issuer === base && now - jwksCache.fetchedAt < JWKS_TTL_MS) {
+    return { jwks: jwksCache.jwks, issuer: base };
+  }
   const res = await fetch(`${base}/.well-known/jwks.json`);
   if (!res.ok) throw new Error(`JWKS fetch failed: ${res.status}`);
-  return { jwks: await res.json(), issuer: base };
+  const jwks = await res.json();
+  jwksCache = { issuer: base, jwks, fetchedAt: now };
+  return { jwks, issuer: base };
 }
 
 function inferIssuerFromPublishable(key) {
@@ -83,7 +96,7 @@ export async function verifyClerkRequest(request, env) {
     return { error: "malformed_jwt", status: 401 };
   }
 
-  const { jwks, issuer } = await fetchJwks(null, env);
+  const { jwks } = await fetchJwks(null, env);
   const jwk = (jwks.keys || []).find((k) => k.kid === headerJson.kid) || jwks.keys?.[0];
   if (!jwk) {
     return { error: "no_jwk", status: 401 };
@@ -98,15 +111,24 @@ export async function verifyClerkRequest(request, env) {
   }
 
   const now = Math.floor(Date.now() / 1000);
-  if (payload.exp && payload.exp < now) {
+  if (typeof payload.exp !== "number" || !Number.isFinite(payload.exp)) {
+    return { error: "missing_exp", status: 401 };
+  }
+  if (payload.exp < now) {
     return { error: "expired", status: 401 };
   }
   if (payload.nbf && payload.nbf > now + 5) {
     return { error: "not_yet_valid", status: 401 };
   }
-  if (issuer && payload.iss && !String(payload.iss).replace(/\/$/, "").startsWith(issuer)) {
-    // Soft check: some Clerk tokens use https://clerk.… vs Frontend API host.
-    // Still require allowlist match below.
+  // Enforce iss only when the site configured CLERK_JWT_ISSUER. A development
+  // instance often sets CLERK_FRONTEND_API for the JWKS host and leaves the
+  // issuer unset; Clerk's dev token iss can differ from that host.
+  const expectedIssuer = configuredIssuer(env);
+  if (expectedIssuer) {
+    const actualIssuer = String(payload.iss || "").replace(/\/$/, "");
+    if (actualIssuer !== expectedIssuer) {
+      return { error: "bad_issuer", status: 401 };
+    }
   }
 
   const userId = String(payload.sub || "");

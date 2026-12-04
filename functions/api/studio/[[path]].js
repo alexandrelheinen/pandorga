@@ -46,13 +46,24 @@ function allowedOrigins() {
   ]);
 }
 
+function originAllowed(origin, allowed) {
+  if (!origin) return true;
+  let parsed;
+  try {
+    parsed = new URL(origin);
+  } catch {
+    return false;
+  }
+  if (parsed.username || parsed.password) return false;
+  const host = parsed.hostname;
+  const loopback = host === "localhost" || host === "127.0.0.1" || host === "::1" || host === "[::1]";
+  if (loopback && (parsed.protocol === "http:" || parsed.protocol === "https:")) return true;
+  return allowed.has(origin);
+}
+
 function corsHeaders(request) {
   const origin = request.headers.get("Origin") || "";
-  const allow =
-    !origin ||
-    origin.includes("localhost") ||
-    origin.includes("127.0.0.1") ||
-    allowedOrigins().has(origin);
+  const allow = originAllowed(origin, allowedOrigins());
   return {
     "Access-Control-Allow-Origin": allow ? origin || "*" : "null",
     "Access-Control-Allow-Headers": "Authorization, Content-Type",
