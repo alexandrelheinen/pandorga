@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- The articles featured card stays inside a 390px column. A 16:9 plate at a
+  fixed height no longer widens the card and clips the title or the Read
+  article control.
+- The reading-size menu opens on the side of the control that has room,
+  stays below the sticky header, and scrolls inside itself when the nine
+  steps do not fit. Choosing a step does not scroll the page.
+- A long link in prose wraps inside the column. Display math, inline math
+  on a phone, and tables keep scrolling in their own box, so a 390px page
+  does not scroll sideways.
+- Studio reflects `Access-Control-Allow-Origin` only for a real loopback
+  host (`localhost`, `127.0.0.1`, `::1`) or an origin listed exactly.
+  Clerk's JWKS is cached for 10 minutes. A token without `exp` is rejected,
+  and `iss` must match `CLERK_JWT_ISSUER` when that variable is set.
+
 ## 2.4.0
 
 - The visual editor, the saved Markdown, and the article render share one

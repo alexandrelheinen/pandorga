@@ -111,6 +111,28 @@
       return parts.join('');
     }
 
+    /* Where the reading-size list can sit without leaving the viewport.
+       `headerBottom` is the sticky bar's lower edge. The menu opens on the
+       side with more room and scrolls inside that room. Pure: no DOM. */
+    function placeReadingSizeMenu(anchor, viewport, headerBottom) {
+      var gap = 6;
+      var topLimit = Math.max(0, Number(headerBottom) || 0) + gap;
+      var spaceAbove = anchor.top - topLimit;
+      var spaceBelow = viewport.height - anchor.bottom - gap;
+      var openBelow = spaceBelow >= spaceAbove;
+      var width = Math.max(anchor.width || 0, 0);
+      var left = anchor.left;
+      if (left + width > viewport.width - gap) left = viewport.width - gap - width;
+      if (left < gap) left = gap;
+      return {
+        openBelow: openBelow,
+        maxHeight: Math.max(0, Math.floor(openBelow ? spaceBelow : spaceAbove)),
+        top: openBelow ? anchor.bottom + gap : null,
+        bottom: openBelow ? null : viewport.height - anchor.top + gap,
+        left: left
+      };
+    }
+
     function bindProseSizeControl(group) {
       if (!group || group._proseSizeBound) return;
       group._proseSizeBound = true;
@@ -132,6 +154,40 @@
 
       function isOpen() {
         return trigger.getAttribute('aria-expanded') === 'true';
+      }
+
+      function place() {
+        var header = document.querySelector('header.site-topbar');
+        var headerBottom = header ? header.getBoundingClientRect().bottom : 0;
+        var anchor = trigger.getBoundingClientRect();
+        var viewport = { width: window.innerWidth, height: window.innerHeight };
+        if (anchor.bottom < Math.max(0, headerBottom) || anchor.top > viewport.height) {
+          setOpen(false);
+          return;
+        }
+        var box = placeReadingSizeMenu(anchor, viewport, headerBottom);
+        menu.style.position = 'fixed';
+        menu.style.left = box.left + 'px';
+        menu.style.right = 'auto';
+        menu.style.zIndex = '45';
+        menu.style.maxHeight = box.maxHeight + 'px';
+        menu.style.top = box.top == null ? 'auto' : box.top + 'px';
+        menu.style.bottom = box.bottom == null ? 'auto' : box.bottom + 'px';
+        var menuWidth = menu.offsetWidth;
+        if (box.left + menuWidth > viewport.width - 6) {
+          menu.style.left = Math.max(6, viewport.width - 6 - menuWidth) + 'px';
+        }
+      }
+
+      function focusOption(button) {
+        if (!button) return;
+        if (button.focus) button.focus({ preventScroll: true });
+        var top = button.offsetTop;
+        var bottom = top + button.offsetHeight;
+        if (top < menu.scrollTop) menu.scrollTop = top;
+        else if (bottom > menu.scrollTop + menu.clientHeight) {
+          menu.scrollTop = bottom - menu.clientHeight;
+        }
       }
 
       function paint(current) {
@@ -158,7 +214,7 @@
         paint(api.set(n));
         if (closeAfter) {
           setOpen(false);
-          trigger.focus();
+          trigger.focus({ preventScroll: true });
         }
       }
 
@@ -168,14 +224,9 @@
         event.preventDefault();
         setOpen(!isOpen());
         if (isOpen()) {
+          place();
           var buttons = options();
-          var idx = selectedIndex();
-          if (buttons[idx]) {
-            buttons[idx].focus();
-            if (buttons[idx].scrollIntoView) {
-              buttons[idx].scrollIntoView({ block: 'nearest' });
-            }
-          }
+          focusOption(buttons[selectedIndex()]);
         }
       });
 
@@ -193,7 +244,7 @@
           if (!isOpen()) return;
           event.preventDefault();
           setOpen(false);
-          trigger.focus();
+          trigger.focus({ preventScroll: true });
           return;
         }
 
@@ -201,8 +252,8 @@
           if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
             event.preventDefault();
             setOpen(true);
-            var openIdx = selectedIndex();
-            if (buttons[openIdx]) buttons[openIdx].focus();
+            place();
+            focusOption(buttons[selectedIndex()]);
           }
           return;
         }
@@ -212,11 +263,11 @@
         else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') dir = -1;
         else if (event.key === 'Home') {
           event.preventDefault();
-          buttons[0].focus();
+          focusOption(buttons[0]);
           return;
         } else if (event.key === 'End') {
           event.preventDefault();
-          buttons[buttons.length - 1].focus();
+          focusOption(buttons[buttons.length - 1]);
           return;
         } else if (event.key === 'Enter' || event.key === ' ') {
           var focused = document.activeElement;
@@ -236,8 +287,15 @@
         var next = buttons[index + dir];
         if (!next) return;
         event.preventDefault();
-        next.focus();
+        focusOption(next);
       });
+
+      window.addEventListener('resize', function () {
+        if (isOpen()) place();
+      });
+      window.addEventListener('scroll', function () {
+        if (isOpen()) place();
+      }, true);
 
       document.addEventListener('click', function (event) {
         if (!isOpen()) return;

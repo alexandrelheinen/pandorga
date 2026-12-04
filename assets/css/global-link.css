@@ -36,6 +36,9 @@ p a,
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.15em;
+  /* A raw URL has no spaces. `anywhere` also lets the column's minimum
+     shrink, so the link wraps inside the prose instead of widening the page. */
+  overflow-wrap: anywhere;
 }
 
 p a:hover,
