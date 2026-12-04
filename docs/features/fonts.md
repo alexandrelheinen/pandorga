@@ -55,5 +55,7 @@ its fallback.
 Known ledger and common site faces (Cinzel Decorative, Cinzel, Newsreader,
 Ancizar Serif, Ancizar Sans, Marcellus SC) insert a metric-matched local fallback
 from `assets/css/base.css` ahead of the generic stack, so `display=swap` does
-not reflow the home hero. Do not move text faces back to a blocking head
-link.
+not reflow the home hero. Ancizar Sans is scaled to the weight-300 paragraph
+(86.18% of Liberation Sans). Ancizar Serif is scaled to the weight-400 title
+(105.72% of Liberation Serif). Marcellus SC stays at 112.98% of Liberation
+Serif. Do not move text faces back to a blocking head link.

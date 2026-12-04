@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Home fallbacks for Ancizar Sans and Ancizar Serif use the measured width
+  of those faces (weight 300 for the reading face, weight 400 for titles),
+  so a font swap does not change the line count under the hero.
+- From 1024px the home projects bench reserves the specimen card before
+  the list is drawn, so the articles band does not jump when the card appears.
 - The articles featured card stays inside a 390px column. A 16:9 plate at a
   fixed height no longer widens the card and clips the title or the Read
   article control.
