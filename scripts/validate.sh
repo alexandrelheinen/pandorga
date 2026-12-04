@@ -130,6 +130,16 @@ if ! node scripts/test/test-timeline-pan.mjs; then
   failed=1
 fi
 
+echo "-- scripts/test/test-reading-size-menu.mjs"
+if ! node scripts/test/test-reading-size-menu.mjs; then
+  failed=1
+fi
+
+echo "-- scripts/test/test-studio-auth.mjs"
+if ! node scripts/test/test-studio-auth.mjs; then
+  failed=1
+fi
+
 if [[ "$failed" -ne 0 ]]; then
   echo "VALIDATE FAILED"
   exit 1
