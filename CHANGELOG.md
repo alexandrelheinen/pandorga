@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 2.5.3
+
 - The hero photograph in the document is the one the head preloads. The
   script does not replace it with a different draw.
 - The home summary and the hero contact links are in the first HTML when
