@@ -1,0 +1,64 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# PLT-AC-125, PLT-AC-126. The specimen preview and the hero pool are pure
+# functions of the listing. The generator wires them; this file checks
+# the functions and the markup they must produce.
+
+require "pathname"
+
+ROOT = Pathname.new(__dir__).join("..", "..").expand_path
+require ROOT.join("lib/pandorga/home_shell").to_s
+
+def fail!(message)
+  warn "FAIL test-home-shell: #{message}"
+  exit 1
+end
+
+projects = [
+  { "title" => "Short", "tagline" => "One line.", "collection" => "projects", "sort_order" => 1 },
+  { "title" => "Longer title", "excerpt" => "A paragraph that is clearly the longest blurb in the set.", "collection" => "projects", "sort_order" => 2 }
+]
+winner = Pandorga::HomeShell.longest_project(projects)
+fail!("longest project ignored the longer blurb") unless winner["title"] == "Longer title"
+
+html = Pandorga::HomeShell.preview_html(winner)
+fail!("preview is not a specimen card") unless html.include?("home-project-specimen--preview")
+fail!("preview drops the 16:9 plate") unless html.include?('class="ledger-poster"')
+fail!("preview drops the blurb") unless html.include?("clearly the longest blurb")
+fail!("preview escapes nothing") if html.include?("<script")
+escaped = Pandorga::HomeShell.preview_html({ "title" => "A <b> &", "tagline" => "x" })
+fail!("preview does not escape the title") unless escaped.include?("A &lt;b&gt; &amp;")
+
+fail!("empty list still returns a project") unless Pandorga::HomeShell.longest_project([]).nil?
+fail!("blank entry still renders a card") unless Pandorga::HomeShell.preview_html({ "title" => "", "tagline" => "" }).empty?
+
+pool = Pandorga::HomeShell.normalize_pool(
+  "https://cdn.example.test",
+  [{ "src" => "/media/images/hero/a.jpg", "srcset" => "/media/images/hero/a-480.webp 480w", "sizes" => "100vw" }]
+)
+fail!("pool dropped the entry") unless pool.length == 1
+fail!("media src is not absolute") unless pool[0]["src"] == "https://cdn.example.test/media/images/hero/a.jpg"
+fail!("srcset candidate is not absolute") unless pool[0]["srcset"].start_with?("https://cdn.example.test/media/images/hero/a-480.webp ")
+fail!("sizes dropped") unless pool[0]["sizes"] == "100vw"
+
+plugin = ROOT.join("lib/pandorga/jekyll/plugins/home_shell.rb").read
+fail!("generator skips a content API base") unless plugin.include?("content_api_base_url")
+fail!("generator does not read local projects") unless plugin.include?('"collections"') && plugin.include?('"projects"')
+fail!("specimen tag is not registered") unless plugin.include?("pandorga_specimen_preview")
+
+preload = ROOT.join("_includes/theme/critical-preload.html").read
+fail!("known pool is not preloaded") unless preload.include?('rel="preload" as="image"')
+fail!("preload is not gated on the pool") unless preload.include?("home_hero_pool")
+fail!("inline pool is not read") unless preload.include?("__pandorgaHeroPool")
+fail!("portrait JSON is not first when the pool is remote") unless preload.include?("pages/home/portraits.json")
+
+band = ROOT.join("_includes/home/band-listing.html").read
+fail!("band does not render the specimen preview") unless band.include?("pandorga_specimen_preview")
+
+home_css = ROOT.join("assets/css/ledger/home.css").read
+fail!("preview card stays on the 32rem lock") unless home_css.include?(".home-project-specimen.home-project-specimen--preview")
+fail!("preview plate is not 16:9") unless home_css.include?(".home-project-specimen--preview .ledger-poster")
+fail!("empty inventory row has no height") unless home_css.match?(/\.home-project-inventory:empty \{\s*min-height: var\(--home-icon-btn-size\);/)
+
+puts "PASS test-home-shell"

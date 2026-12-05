@@ -243,7 +243,21 @@ link_sheet = strip_comments(File.read(CSS_ROOT.join("global-link.css")))
 end
 require_declarations(
   errors, "assets/css/article.css", article_sheet,
-  ".article-content .math-display", math_box + ["min-width: 0"]
+  ".article-content .math-display", math_box + ["min-width: 0", "contain: inline-size"]
+)
+# PLT-AC-127. A scrolling equation still widens the page unless its inline
+# size is contained. The proof breakout scrolls inside itself.
+require_declarations(
+  errors, "assets/css/article.css", article_sheet,
+  ".article-content mjx-container", ["contain: inline-size"]
+)
+require_declarations(
+  errors, "assets/css/article.css", article_sheet,
+  ".article-content .proof", ["overflow-x: auto", "overflow-y: hidden", "min-width: 0"]
+)
+require_declarations(
+  errors, "assets/css/article.css", article_sheet,
+  ".article-content", ["overflow-x: clip", "min-width: 0"]
 )
 require_declarations(
   errors, "assets/css/article.css", article_sheet,

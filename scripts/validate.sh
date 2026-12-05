@@ -62,6 +62,7 @@ TESTS=(
   scripts/test/test-shell-a11y.rb
   scripts/test/test-theme-contrast.rb
   scripts/test/test-hydrate-reserve.rb
+  scripts/test/test-home-shell.rb
   scripts/test/test-hero-summary.rb
   scripts/test/test-listing-entry-titles.rb
   scripts/test/test-lighthouse-policy.rb

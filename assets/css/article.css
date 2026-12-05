@@ -39,7 +39,13 @@
 .article-content {
   width: 100%;
   max-width: var(--reading-measure);
+  min-width: 0;
   color: var(--color-on-surface);
+  /* A display equation's scrollWidth still reaches the document when the
+     box only sets overflow-x: auto. clip stops that leak. overflow-y stays
+     visible, which is legal next to clip, so the column does not become a
+     vertical scrollport (PLT-AC-127). */
+  overflow-x: clip;
 }
 
 /* Section headings — content-title voice (Regular 400, never bold);
@@ -99,6 +105,10 @@
   vertical-align: baseline;
 }
 
+.article-content mjx-container {
+  contain: inline-size;
+}
+
 /* Below 768px a long inline formula is still `display: inline`, so it has
    no scrollport and widens the document. Display math was already contained,
    and a 390px phone still measured scrollWidth 667 from the inline boxes.
@@ -143,6 +153,10 @@
   display: block;
   max-width: 100%;
   min-width: 0;
+  /* overflow-x: auto still lets a long mjx-math contribute its min-content
+     to the page scrollWidth. inline-size containment stops that leak and
+     leaves the box scrollable (PLT-AC-127). */
+  contain: inline-size;
   /* The bottom gap is the paragraph gap `.article-content p` sets in
      ledger/detail.css; the top gap is left to the previous block, exactly as
      it is between two paragraphs. The negative top margin hands back the
@@ -1093,6 +1107,11 @@ a.xcite-ref:hover {
   position: relative;
   width: auto;
   max-width: none;
+  /* A breakout that is only a few pixels wider than the viewport becomes
+     the page's horizontal scroll. The extra line scrolls here instead. */
+  overflow-x: auto;
+  overflow-y: hidden;
+  min-width: 0;
   margin: 1.5em calc(-1 * var(--space-md));
   padding: 1rem var(--space-md);
   background: var(--color-surface-container-low);

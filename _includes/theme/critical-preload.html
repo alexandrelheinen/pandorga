@@ -1,7 +1,19 @@
 {%- comment -%}
   Start the JSON fetches the first paint depends on, before the stylesheets
   and the content runtime. loadJson and listPaths reuse window.__pandorgaPreload.
+
+  Hero images that are known at build time are preloaded here, before the
+  parser-blocking script, so the preload scanner starts them before the
+  JSON fan-out occupies the content host (PLT-AC-126).
 {%- endcomment -%}
+{%- if page.layout == "home" and site.data.home_hero_pool -%}
+{%- for _hero in site.data.home_hero_pool -%}
+<link rel="preload" as="image" href="{{ _hero.src }}"{% if _hero.srcset %} imagesrcset="{{ _hero.srcset }}"{% endif %}{% if _hero.sizes %} imagesizes="{{ _hero.sizes }}"{% endif %} fetchpriority="high" />
+{%- endfor -%}
+<script>
+  window.__pandorgaHeroPool = {{ site.data.home_hero_pool | jsonify }};
+</script>
+{%- endif -%}
 {%- case page.layout -%}
 {%- when "home" -%}
   {%- assign _preload_paths = "pages/home/summary.json|pages/cv/summary.json|pages/home/subtitle.json|pages/home/portraits.json|pages/headers.json|data/listing_index.json" -%}
@@ -30,50 +42,69 @@
     if (p.charAt(0) === "/") return base ? base + p : p;
     return base ? base + "/" + p : "/" + p;
   }
-  paths.forEach(function (path) {
+  function start(path) {
     var url = base ? base + "/" + path : "/" + path;
     window.__pandorgaPreload[path] = fetch(url, { credentials: "same-origin" }).then(function (response) {
       if (!response.ok) throw new Error(path);
       return response.json();
     });
-  });
-  {%- if page.layout == "home" -%}
-  /* LCP: once portraits.json resolves, preload the preferred (or first)
-     plate image so the browser starts it before the content runtime. */
-  var prefer = {{ site.pandorga.home.hero_portrait | default: "" | jsonify }};
-  var portraits = window.__pandorgaPreload["pages/home/portraits.json"];
-  if (portraits && typeof portraits.then === "function") {
-    portraits.then(function (data) {
-      var list = Array.isArray(data) ? data : [];
-      var needle = String(prefer || "").trim().toLowerCase();
-      var chosen = list[0] || null;
-      var i;
-      if (needle) {
-        for (i = 0; i < list.length; i++) {
-          if (String((list[i] && list[i].src) || "").toLowerCase().indexOf(needle) !== -1) {
-            chosen = list[i];
-            break;
-          }
-        }
-      }
-      if (!chosen || !chosen.src) return;
-      var link = document.createElement("link");
-      link.rel = "preload";
-      link.as = "image";
-      link.fetchPriority = "high";
-      link.href = abs(chosen.src);
-      if (chosen.srcset) {
-        link.imageSrcset = String(chosen.srcset).split(",").map(function (part) {
-          var bits = part.trim().split(/\s+/);
-          if (!bits[0]) return "";
-          bits[0] = abs(bits[0]);
-          return bits.filter(Boolean).join(" ");
-        }).filter(Boolean).join(", ");
-      }
-      if (chosen.sizes) link.imageSizes = chosen.sizes;
-      document.head.appendChild(link);
-    }).catch(function () {});
   }
+  function choosePortrait(list, prefer) {
+    var entries = Array.isArray(list) ? list : [];
+    if (!entries.length) return null;
+    var needle = String(prefer || "").trim().toLowerCase();
+    var i;
+    if (needle) {
+      for (i = 0; i < entries.length; i++) {
+        if (String((entries[i] && entries[i].src) || "").toLowerCase().indexOf(needle) !== -1) return entries[i];
+      }
+    }
+    var roll = Math.random();
+    if (typeof roll !== "number" || !(roll >= 0) || roll >= 1) return entries[0];
+    return entries[Math.floor(roll * entries.length)];
+  }
+  function applyPortrait(chosen) {
+    if (!chosen || !chosen.src) return;
+    window.__pandorgaHeroPortrait = chosen;
+    var img = document.querySelector("[data-content-hero-portrait]");
+    if (!img || img.getAttribute("src")) return;
+    var srcset = String(chosen.srcset || "").split(",").map(function (part) {
+      var bits = part.trim().split(/\s+/);
+      if (!bits[0]) return "";
+      bits[0] = abs(bits[0]);
+      return bits.filter(Boolean).join(" ");
+    }).filter(Boolean).join(", ");
+    if (srcset) img.setAttribute("srcset", srcset);
+    if (chosen.sizes) img.setAttribute("sizes", chosen.sizes);
+    img.alt = chosen.alt || "";
+    img.fetchPriority = "high";
+    img.src = abs(chosen.src);
+  }
+  window.__pandorgaApplyHero = function () {
+    applyPortrait(window.__pandorgaHeroPortrait);
+  };
+  {%- if page.layout == "home" -%}
+  var prefer = {{ site.pandorga.home.hero_portrait | default: "" | jsonify }};
+  var portraitPath = "pages/home/portraits.json";
+  if (window.__pandorgaHeroPool && window.__pandorgaHeroPool.length) {
+    applyPortrait(choosePortrait(window.__pandorgaHeroPool, prefer));
+  }
+  function startRest(skipPortrait) {
+    paths.forEach(function (path) {
+      if (skipPortrait && path === portraitPath) return;
+      if (!window.__pandorgaPreload[path]) start(path);
+    });
+  }
+  if (!window.__pandorgaHeroPortrait && paths.indexOf(portraitPath) !== -1) {
+    start(portraitPath);
+    window.__pandorgaPreload[portraitPath].then(function (data) {
+      applyPortrait(choosePortrait(data, prefer));
+    }).catch(function () {}).then(function () { startRest(true); });
+  } else {
+    startRest(false);
+  }
+  {%- else -%}
+  paths.forEach(start);
   {%- endif -%}
 })();
 </script>

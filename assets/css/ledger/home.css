@@ -311,11 +311,16 @@ html[data-theme="light"] .home-hero-plate {
   object-position: center;
   display: block;
   filter: saturate(1.05) contrast(0.98);
-  opacity: 0;
-  transition: opacity var(--motion-duration-slow) var(--motion-ease-default),
-    transform var(--motion-duration-slow) var(--motion-ease-default),
+  /* Opaque as soon as src is set. A fade here holds the largest paint
+     until the opacity transition ends (PLT-AC-126). */
+  opacity: 1;
+  transition: transform var(--motion-duration-slow) var(--motion-ease-default),
     filter var(--motion-duration-slow) var(--motion-ease-default),
     mix-blend-mode var(--motion-duration-base) var(--motion-ease-default);
+}
+
+.home-hero-plate img:not([src]) {
+  opacity: 0;
 }
 
 .home-hero-plate img.is-shown {
@@ -953,12 +958,32 @@ html[data-theme="light"] .home-hero-plate {
   order: -1;
 }
 
+/* Phone and desk. An empty icon row used to appear only from 1024px, so
+   the phone bench grew by one control row when the list arrived. */
+.home-project-inventory:empty {
+  min-height: var(--home-icon-btn-size);
+}
+
 .home-project-specimen {
   height: var(--home-specimen-height);
   overflow: hidden;
   gap: var(--space-sm);
   padding: var(--space-md);
   box-sizing: border-box;
+}
+
+/* The build-time preview is the card's own height. The 32rem lock would
+   paint a different bench, then jump when the measured pixel value lands
+   (PLT-AC-125). */
+.home-project-specimen.home-project-specimen--preview {
+  height: auto;
+  min-height: 0;
+}
+
+.home-project-specimen--preview .ledger-poster {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
 }
 
 /* A primary top rule, at a weight that beats the light-paper hairline

@@ -700,30 +700,47 @@
         img.classList.add('is-shown');
         return Promise.resolve(true);
       }
+      /* Src goes on the visible image immediately. A detached probe held
+         the largest paint until a second decode finished (PLT-AC-126). */
       return new Promise(function (resolve) {
-        var probe = new Image();
-        probe.fetchPriority = 'high';
-        applyHeroPortraitSources(probe, chosen);
-        probe.onload = function () {
-          img.alt = nextAlt;
-          applyHeroPortraitSources(img, chosen);
-          img.fetchPriority = 'high';
-          img.src = nextSrc;
+        function finish(ok) {
+          img.removeEventListener('load', onLoad);
+          img.removeEventListener('error', onError);
+          resolve(ok);
+        }
+        function onLoad() {
           img.classList.add('is-shown');
-          resolve(true);
-        };
-        probe.onerror = function () {
-          resolve(false);
-        };
-        probe.src = nextSrc;
+          finish(true);
+        }
+        function onError() {
+          finish(false);
+        }
+        img.addEventListener('load', onLoad);
+        img.addEventListener('error', onError);
+        img.alt = nextAlt;
+        applyHeroPortraitSources(img, chosen);
+        img.fetchPriority = 'high';
+        img.src = nextSrc;
       });
     }
 
     function showHeroPortrait(img, entries) {
       var prefer = img.getAttribute('data-hero-portrait-prefer') || '';
-      var chosen = pickHeroPortrait(entries, Math.random, prefer);
+      var chosen = window.__pandorgaHeroPortrait || pickHeroPortrait(entries, Math.random, prefer);
+      if (chosen) window.__pandorgaHeroPortrait = chosen;
       if (!chosen) return Promise.resolve();
       var start = entries.indexOf(chosen);
+      if (start < 0) {
+        var wanted = resolveAssetUrl(chosen.src);
+        var i;
+        for (i = 0; i < entries.length; i++) {
+          if (entries[i] && resolveAssetUrl(entries[i].src) === wanted) {
+            start = i;
+            break;
+          }
+        }
+      }
+      if (start < 0) start = 0;
       var ordered = entries.slice(start).concat(entries.slice(0, start));
       var index = 0;
       function next() {

@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- The home hero photograph paints as soon as it has a `src`. It no longer
+  waits for a detached image decode or a fade. When the portrait pool is
+  known at build time, the head preloads it. Otherwise the portrait JSON
+  is fetched before the rest of the home JSON.
+- Before the project list is drawn, the home bench reserves the icon row
+  at every width. When the build can see the projects, the specimen slot
+  holds a preview of the longest one at the card's own height.
+- A wide equation or proof no longer widens the page. The article column
+  clips horizontal overflow, and the equation and the proof still scroll
+  inside their own boxes.
+
 ## 2.5.0
 
 - Article, post, project, and product URLs serve that entry's title,
