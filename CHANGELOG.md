@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 2.5.4
+
+- Home band titles and notes are in the first HTML when the content API
+  has page headers, so the projects bench does not drop when that text arrives.
+- Home JSON fetches wait at low priority, so the hero image is not queued
+  behind them on the content host.
+- A detail URL starts its document before the listing index. The opening
+  paragraph no longer waits for that larger file.
+
 ## 2.5.3
 
 - The hero photograph in the document is the one the head preloads. The
