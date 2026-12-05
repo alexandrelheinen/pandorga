@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 2.5.0
+
 - Article, post, project, and product URLs serve that entry's title,
   description, canonical URL, and social tags to clients that do not run
   JavaScript. The listing shell is unchanged and the body stays in the
