@@ -27,3 +27,21 @@ here because that is the supported editor host today.
 In Settings → Build → Build watch paths, include `*` so `Gemfile.lock` is
 part of the build. Exclude `content/*` and `docs/*`. A content publish does
 not need a Pages build: one listing shell loads the entry at runtime.
+
+## Detail URLs, sitemap, and feed
+
+`install-functions` copies a Pages Function for `/articles/:slug`,
+`/posts/:slug`, `/blog/:slug`, `/projects/:slug`, `/products/:slug`,
+`/sitemap.xml`, and `/feed.xml`. The function reads
+`data/writing_index.json` from `pandorga.content.base_url` (or from the
+site when the backend is `static`) and rewrites the listing shell's
+head for crawlers and link previews. An unknown slug is 404. The
+article body stays in the content JSON.
+
+No extra Pages secret is required. Rebuild the shell once so the
+function is deployed. Later content publishes update titles, the
+sitemap, and the feed without another shell build.
+
+Pages does not apply `_headers` to a response a Function returns. The
+function copies the headers from the listing shell asset. A rule that
+matches only the detail path does not apply to that response.

@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Article, post, project, and product URLs serve that entry's title,
+  description, canonical URL, and social tags to clients that do not run
+  JavaScript. The listing shell is unchanged and the body stays in the
+  content JSON. A Pages Function reads `data/writing_index.json` and
+  rewrites the head, including a short noscript summary.
+- An unknown detail slug returns 404. An alias redirects to the
+  canonical path.
+- `/sitemap.xml` lists every detail URL. `/feed.xml` is an Atom feed of
+  articles, posts, and projects, and the shell links it.
+
 ## 2.4.1
 
 - Home fallbacks for Ancizar Sans and Ancizar Serif use the measured width

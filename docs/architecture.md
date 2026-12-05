@@ -32,6 +32,10 @@ which collections the exporter and adapters see. Details:
    `static`.
 4. The runtime loads the manifest, checks `schema_version`, then hydrates
    listings and detail views.
+5. On Cloudflare Pages, a Function reads `data/writing_index.json` and
+   rewrites the listing shell's head for each detail URL. The build still
+   writes one shell per collection. See
+   [features/detail-metadata.md](features/detail-metadata.md).
 
 ## Studio path
 
