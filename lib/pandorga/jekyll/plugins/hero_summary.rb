@@ -13,6 +13,9 @@ module Pandorga
       site = context.registers[:site]
       return "" if HeroSummary.hidden?(site.source)
 
+      baked = site.data["home_hero_summary_html"].to_s.strip
+      return HeroSummary.element(baked) unless baked.empty?
+
       if site.config["shell_content_agnostic"]
         HeroSummary.agnostic_element(site.source)
       else

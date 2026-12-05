@@ -21,6 +21,7 @@
 <link rel="preload" as="image" href="{{ _hero_preload.src }}"{% if _hero_preload.srcset %} imagesrcset="{{ _hero_preload.srcset }}"{% endif %}{% if _hero_preload.sizes %} imagesizes="{{ _hero_preload.sizes }}"{% endif %} fetchpriority="high" />
 <script>
   window.__pandorgaHeroPool = {{ site.data.home_hero_pool | jsonify }};
+  window.__pandorgaHeroPortrait = {{ _hero_preload | jsonify }};
 </script>
 {%- endif -%}
 {%- case page.layout -%}
@@ -95,7 +96,9 @@
   {%- if page.layout == "home" -%}
   var prefer = {{ site.pandorga.home.hero_portrait | default: "" | jsonify }};
   var portraitPath = "pages/home/portraits.json";
-  if (window.__pandorgaHeroPool && window.__pandorgaHeroPool.length) {
+  if (window.__pandorgaHeroPortrait && window.__pandorgaHeroPortrait.src) {
+    applyPortrait(window.__pandorgaHeroPortrait);
+  } else if (window.__pandorgaHeroPool && window.__pandorgaHeroPool.length) {
     applyPortrait(choosePortrait(window.__pandorgaHeroPool, prefer));
   }
   function startRest(skipPortrait) {

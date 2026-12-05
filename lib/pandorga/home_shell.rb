@@ -56,7 +56,8 @@ module Pandorga
 
       title = "Project" if title.empty?
       plate = '<div class="ledger-poster" aria-hidden="true"></div>'
-      copy = blurb.empty? ? "" : %(<p class="ledger-card-copy font-body">#{escape(blurb)}</p>)
+      lines = preview_lines(blurb)
+      copy = blurb.empty? ? "" : %(<p class="ledger-card-copy font-body" style="--home-preview-lines: #{lines}">#{escape(blurb)}</p>)
       <<~HTML.strip
         <article class="ledger-system-card home-project-specimen home-project-specimen--preview" aria-hidden="true">
           <div class="home-specimen-strip"><span class="code-technical home-specimen-folio">#01</span></div>
@@ -108,6 +109,51 @@ module Pandorga
 
     def escape(text)
       CGI.escapeHTML(text.to_s)
+    end
+
+    # The portrait the document preloads is the one the page shows.
+    # A pin wins; otherwise the first pool entry. JS must not roll a
+    # different file after that (PLT-AC-126).
+    def choose_portrait(pool, prefer)
+      list = Array(pool).select { |entry| entry.is_a?(Hash) && !entry["src"].to_s.empty? }
+      return nil if list.empty?
+
+      needle = prefer.to_s.strip.downcase
+      unless needle.empty?
+        found = list.find { |entry| entry["src"].to_s.downcase.include?(needle) }
+        return found if found
+      end
+      list.first
+    end
+
+    def summary_html(markdown)
+      text = markdown.to_s.strip
+      return "" if text.empty?
+
+      text.split(/\n{2,}/).map { |part| "<p>#{escape(part.strip)}</p>" }.join
+    end
+
+    def hero_contacts_html(contacts)
+      Array(contacts).filter_map { |contact|
+        next unless contact.is_a?(Hash)
+
+        name = contact["name"].to_s.strip
+        href = contact["href"].to_s.strip
+        next if name.empty? || href.empty?
+
+        icon = contact["icon"].to_s
+        mailto = href.start_with?("mailto:")
+        target = mailto ? "" : ' target="_blank" rel="noopener"'
+        icon_html = icon.empty? ? "" : %(<span class="material-symbols-outlined ledger-cta-icon" aria-hidden="true">#{escape(icon)}</span>)
+        %(<a href="#{escape(href)}"#{target} class="ledger-cta ledger-cta--emphasis ledger-cta--emphasis-alt home-hero-cta">#{icon_html}<span>#{escape(name)}</span></a>)
+      }.join
+    end
+
+    def preview_lines(text)
+      length = text.to_s.strip.length
+      return 2 if length.zero?
+
+      [(length / 42.0).ceil, 2].max
     end
   end
 end

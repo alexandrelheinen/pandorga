@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- The hero photograph in the document is the one the head preloads. The
+  script does not replace it with a different draw.
+- The home summary and the hero contact links are in the first HTML when
+  the content API has them, so those slots do not appear after first paint.
+- The specimen preview keeps its line count when the text face swaps, and
+  drawing the card cannot make the bench shorter than that preview.
+
 ## 2.5.2
 
 - Inline formulas stay in the line on a phone. Size containment and the
