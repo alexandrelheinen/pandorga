@@ -72,6 +72,7 @@ TESTS=(
   scripts/test/test-fonts.rb
   scripts/test/test-css-delivery.rb
   scripts/test/test-discovery.rb
+  scripts/test/test-detail-meta.rb
   scripts/test/test-hero-portraits.rb
   scripts/test/test-hero-16x9.rb
   scripts/test/test-thumbnail-variants.rb
@@ -104,6 +105,11 @@ for test in "${TESTS[@]}"; do
     failed=1
   fi
 done
+
+echo "-- scripts/test/test-detail-meta.mjs"
+if ! node scripts/test/test-detail-meta.mjs; then
+  failed=1
+fi
 
 echo "-- scripts/test/test-hero-portraits.mjs"
 if ! node scripts/test/test-hero-portraits.mjs; then
