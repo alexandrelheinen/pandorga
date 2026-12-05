@@ -28,6 +28,29 @@ module Jekyll
       end
       normalized = Pandorga::HomeShell.normalize_pool(base, pool)
       site.data["home_hero_pool"] = normalized unless normalized.empty?
+      choice = Pandorga::HomeShell.choose_portrait(normalized, hero_prefer(site))
+      site.data["home_hero_choice"] = choice if choice
+
+      return if base.empty?
+
+      summary = Pandorga::HomeShell.fetch_json("#{base}/pages/home/summary.json")
+      if summary.is_a?(Hash)
+        html = Pandorga::HomeShell.summary_html(summary["body_markdown"])
+        site.data["home_hero_summary_html"] = html unless html.empty?
+      end
+      contacts = Pandorga::HomeShell.fetch_json("#{base}/data/contacts.json")
+      buttons = Pandorga::HomeShell.hero_contacts_html(contacts)
+      site.data["home_hero_contacts_html"] = buttons unless buttons.empty?
+    end
+
+    def hero_prefer(site)
+      pandorga = site.config["pandorga"]
+      return "" unless pandorga.is_a?(Hash)
+
+      home = pandorga["home"]
+      return "" unless home.is_a?(Hash)
+
+      home["hero_portrait"].to_s
     end
 
     private
@@ -81,6 +104,14 @@ module Pandorga
       site.data["home_specimen_preview"].to_s
     end
   end
+
+  class HeroContactsTag < Liquid::Tag
+    def render(context)
+      site = context.registers[:site]
+      site.data["home_hero_contacts_html"].to_s
+    end
+  end
 end
 
 Liquid::Template.register_tag("pandorga_specimen_preview", Pandorga::SpecimenPreviewTag)
+Liquid::Template.register_tag("pandorga_hero_contacts", Pandorga::HeroContactsTag)

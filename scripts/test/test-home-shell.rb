@@ -52,6 +52,20 @@ fail!("known pool is not preloaded") unless preload.scan('rel="preload" as="imag
 fail!("every pool entry is preloaded") if preload.include?("{%- for _hero in site.data.home_hero_pool -%}\n<link")
 fail!("preload is not gated on the pool") unless preload.include?("home_hero_pool")
 fail!("inline pool is not read") unless preload.include?("__pandorgaHeroPool")
+fail!("preloaded portrait is not the one JS shows") unless preload.include?("__pandorgaHeroPortrait")
+choice = Pandorga::HomeShell.choose_portrait(
+  [{ "src" => "/a.jpg" }, { "src" => "/b.jpg" }],
+  "b.jpg"
+)
+fail!("pin did not win") unless choice["src"] == "/b.jpg"
+fail!("first entry is not the default") unless Pandorga::HomeShell.choose_portrait([{ "src" => "/a.jpg" }, { "src" => "/b.jpg" }], "")["src"] == "/a.jpg"
+summary = Pandorga::HomeShell.summary_html("One line.\n\nTwo & three.")
+fail!("summary did not keep both paragraphs") unless summary == "<p>One line.</p><p>Two &amp; three.</p>"
+contacts = Pandorga::HomeShell.hero_contacts_html([{ "name" => "GitHub", "href" => "https://example.test", "icon" => "code" }])
+fail!("contact link missing") unless contacts.include?("GitHub") && contacts.include?("ledger-cta-icon")
+layout = ROOT.join("_layouts/home.html").read
+fail!("hero img does not take the baked src") unless layout.include?("_hero_choice.src")
+fail!("hero contacts are not rendered") unless layout.include?("pandorga_hero_contacts")
 fail!("portrait JSON is not first when the pool is remote") unless preload.include?("pages/home/portraits.json")
 
 band = ROOT.join("_includes/home/band-listing.html").read

@@ -986,6 +986,10 @@ html[data-theme="light"] .home-hero-plate {
   aspect-ratio: 16 / 9;
 }
 
+.home-project-specimen--preview .ledger-card-copy {
+  min-height: calc(var(--home-preview-lines, 2) * var(--type-body) * var(--leading-body));
+}
+
 /* A primary top rule, at a weight that beats the light-paper hairline
    reset on `.ledger-system-card`. */
 :root .home-projects-bench .home-project-specimen,

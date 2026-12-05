@@ -102,8 +102,10 @@ check!(!ROOT.join("assets/images/profile-monologue.JPG").exist?,
 hero_imgs = layout.scan(/<img[^>]*data-content-hero-portrait[^>]*>/m)
 check!(hero_imgs.any?, "the plate image is missing")
 hero_imgs.each do |hero_img|
-  check!(!hero_img.include?("src=") && hero_img.include?('alt=""'),
-         "the plate starts without a photographic src and keeps an empty alt, got #{hero_img.inspect}")
+  check!(hero_img.include?('alt=""'),
+         "the plate keeps an empty alt, got #{hero_img.inspect}")
+  check!(hero_img.include?("_hero_choice.src") && !hero_img.match?(/src="https?:/),
+         "the plate src is the baked portrait, not a hardcoded file, got #{hero_img.inspect}")
   check!(hero_img.include?('fetchpriority="high"'),
          "the hero image must request fetchpriority high, got #{hero_img.inspect}")
 end

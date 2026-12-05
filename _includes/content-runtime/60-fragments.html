@@ -624,7 +624,10 @@
           el.innerHTML = contacts.map(renderFooterContact).join('');
         });
         heroSlots.forEach(function (el) {
-          /* Keep .home-hero-actions-contacts wrapper so wrap groups stay intact (PLT-AC-94). */
+          /* Keep .home-hero-actions-contacts wrapper so wrap groups stay intact (PLT-AC-94).
+             Links already in the document are the build-time set; replacing
+             them moves the row. */
+          if (el.querySelector("a")) return;
           el.innerHTML = contacts.map(renderHeroContact).join('');
         });
       });

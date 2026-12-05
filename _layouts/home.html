@@ -61,14 +61,15 @@ layout: shell
               <span class="material-symbols-outlined ledger-cta-arrow" aria-hidden="true">chevron_right</span>
             </a>
             {%- endif -%}
-            <span class="home-hero-actions-contacts" data-content-hero-contacts></span>
+            <span class="home-hero-actions-contacts" data-content-hero-contacts>{% pandorga_hero_contacts %}</span>
           </div>
         </div>
         <div class="home-hero-portrait">
           <div class="home-hero-plate-wrap">
             <span class="ledger-frame-crosshairs" aria-hidden="true"></span>
             <figure class="home-hero-plate">
-              <img alt="" width="1600" height="900" fetchpriority="high" decoding="sync" data-content-hero-portrait{% if _hero_portrait_prefer != blank %} data-hero-portrait-prefer="{{ _hero_portrait_prefer | escape }}"{% endif %} />
+              {%- assign _hero_choice = site.data.home_hero_choice -%}
+              <img alt="" width="1600" height="900" fetchpriority="high" decoding="sync" data-content-hero-portrait{% if _hero_choice.src %} src="{{ _hero_choice.src }}"{% endif %}{% if _hero_choice.srcset %} srcset="{{ _hero_choice.srcset }}"{% endif %}{% if _hero_choice.sizes %} sizes="{{ _hero_choice.sizes }}"{% endif %}{% if _hero_portrait_prefer != blank %} data-hero-portrait-prefer="{{ _hero_portrait_prefer | escape }}"{% endif %} />
               <script>
                 if (window.__pandorgaApplyHero) window.__pandorgaApplyHero();
               </script>
@@ -462,8 +463,11 @@ layout: shell
           if (!bench) return;
           bench.style.setProperty('--home-project-icon-count', String(iconSlots));
           var tallest = await measureTallestSpecimen();
+          var held = Math.ceil(specimenSlot.getBoundingClientRect().height);
+          if (held > tallest) tallest = held;
           /* Every breakpoint locks the specimen to the tallest project; from
-             900px the rack rows share that height. */
+             900px the rack rows share that height. The preview's height is
+             the floor, so drawing the card cannot shrink the bench. */
           if (tallest > 0) {
             bench.style.setProperty('--home-specimen-height', tallest + 'px');
           }
