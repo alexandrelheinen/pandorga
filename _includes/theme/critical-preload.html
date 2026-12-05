@@ -52,13 +52,45 @@
     if (p.charAt(0) === "/") return base ? base + p : p;
     return base ? base + "/" + p : "/" + p;
   }
-  function start(path) {
+  function start(path, priority) {
+    if (window.__pandorgaPreload[path]) return;
     var url = base ? base + "/" + path : "/" + path;
-    window.__pandorgaPreload[path] = fetch(url, { credentials: "same-origin" }).then(function (response) {
+    // The hero image is the high-priority request on this host. JSON
+    // stays low so it does not take the image's connection (PLT-AC-132).
+    window.__pandorgaPreload[path] = fetch(url, { credentials: "same-origin", priority: priority || "low" }).then(function (response) {
       if (!response.ok) throw new Error(path);
       return response.json();
     });
   }
+  function schedule(fn) {
+    setTimeout(fn, 0);
+  }
+  /* A detail URL's document is the text the page paints. Start it before
+     the listing index, which is much larger and shares the same host
+     (PLT-AC-133). */
+  function detailDocument() {
+    var path = String(location.pathname || "").replace(/\/+$/, "");
+    var routes = [
+      ["/articles/", "articles"],
+      ["/posts/", "posts"],
+      ["/blog/", "posts"],
+      ["/projects/", "projects"],
+      ["/products/", "products"],
+      ["/resources/", "resources"]
+    ];
+    var i;
+    for (i = 0; i < routes.length; i++) {
+      var prefix = routes[i][0].replace(/\/$/, "");
+      if (path.indexOf(prefix + "/") !== 0) continue;
+      var slug = path.slice(prefix.length + 1);
+      if (!slug || slug.indexOf("/") !== -1) return "";
+      try { slug = decodeURIComponent(slug); } catch (error) { return ""; }
+      return "collections/" + routes[i][1] + "/" + slug + ".json";
+    }
+    return "";
+  }
+  var detailPath = detailDocument();
+  if (detailPath) start(detailPath, "high");
   function choosePortrait(list, prefer) {
     var entries = Array.isArray(list) ? list : [];
     if (!entries.length) return null;
@@ -104,19 +136,20 @@
   function startRest(skipPortrait) {
     paths.forEach(function (path) {
       if (skipPortrait && path === portraitPath) return;
-      if (!window.__pandorgaPreload[path]) start(path);
+      if (window.__pandorgaHeroPortrait && path === portraitPath) return;
+      start(path, "low");
     });
   }
   if (!window.__pandorgaHeroPortrait && paths.indexOf(portraitPath) !== -1) {
-    start(portraitPath);
+    start(portraitPath, "high");
     window.__pandorgaPreload[portraitPath].then(function (data) {
       applyPortrait(choosePortrait(data, prefer));
-    }).catch(function () {}).then(function () { startRest(true); });
+    }).catch(function () {}).then(function () { schedule(function () { startRest(true); }); });
   } else {
-    startRest(false);
+    schedule(function () { startRest(true); });
   }
   {%- else -%}
-  paths.forEach(start);
+  schedule(function () { paths.forEach(function (path) { start(path, "low"); }); });
   {%- endif -%}
 })();
 </script>

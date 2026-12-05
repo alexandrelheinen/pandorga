@@ -37,7 +37,7 @@
     <div class="ledger-section-banner" data-content-home-section="{{ band.section_key }}">
       <div class="ledger-section-lead">
         <span class="ledger-kicker" data-content-section-kicker>{{ _section.kicker }}</span>
-        <h2 class="section-title" data-content-section-title>{{ _title }}</h2>
+        <h2 class="section-title" data-content-section-title>{% pandorga_inline _title %}</h2>
         <p class="home-section-note font-body" data-content-section-note>{{ _section.note }}</p>
       </div>
       {%- if _cta != "" -%}
