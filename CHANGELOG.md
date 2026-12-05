@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 2.5.1
+
 - The home hero photograph paints as soon as it has a `src`. It no longer
   waits for a detached image decode or a fade. When the portrait pool is
   known at build time, the head preloads it. Otherwise the portrait JSON
