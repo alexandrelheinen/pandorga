@@ -67,6 +67,15 @@ layout = ROOT.join("_layouts/home.html").read
 fail!("hero img does not take the baked src") unless layout.include?("_hero_choice.src")
 fail!("hero contacts are not rendered") unless layout.include?("pandorga_hero_contacts")
 fail!("portrait JSON is not first when the pool is remote") unless preload.include?("pages/home/portraits.json")
+inline = Pandorga::HomeShell.inline_html("Projects & *Experiments*")
+fail!("section title dropped the emphasis") unless inline == "Projects &amp; <em>Experiments</em>"
+fail!("plain note is not escaped") unless Pandorga::HomeShell.inline_html("A & B") == "A &amp; B"
+fail!("blank title still renders") unless Pandorga::HomeShell.inline_html("  ").empty?
+fail!("section headers are not read from the content API") unless plugin.include?("pages/headers.json")
+fail!("remote headers overwrite a local file") unless plugin.include?("headers_present?")
+fail!("home JSON stays at the same priority as the hero") unless preload.include?('priority: priority || "low"')
+fail!("a baked portrait still fetches portraits.json ahead of the image") unless preload.include?("__pandorgaHeroPortrait && path === portraitPath")
+fail!("a detail document is not requested ahead of the listing") unless preload.include?('start(detailPath, "high")') && preload.include?('"/articles/", "articles"')
 
 band = ROOT.join("_includes/home/band-listing.html").read
 fail!("band does not render the specimen preview") unless band.include?("pandorga_specimen_preview")

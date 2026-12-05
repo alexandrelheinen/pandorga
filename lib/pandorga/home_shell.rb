@@ -155,5 +155,15 @@ module Pandorga
 
       [(length / 42.0).ceil, 2].max
     end
+
+    # Section titles use the same *emphasis* the runtime parses. The note
+    # and the title have to be that HTML on the first paint, or the band
+    # below them drops when the text arrives (PLT-AC-131).
+    def inline_html(text)
+      value = text.to_s.strip
+      return "" if value.empty?
+
+      escape(value).gsub(/\*([^*]+)\*/, "<em>\\1</em>")
+    end
   end
 end

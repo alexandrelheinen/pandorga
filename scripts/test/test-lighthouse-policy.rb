@@ -96,7 +96,7 @@ fail!("icon size can still jump when the Google sheet arrives") unless icon.incl
 fail!("icon box does not clip the fallback word") unless icon.include?("overflow: hidden;")
 fail!("content runtime still precedes the page") unless shell.index("{{ content }}") && shell.index("page/content-runtime.html") > shell.index("{{ content }}")
 band = File.read(File.expand_path("../../_includes/home/band-listing.html", __dir__))
-fail!("band title is still painted by script") unless band.include?('data-content-section-title>{{ _title }}')
+fail!("band title is still painted by script") unless band.include?("data-content-section-title") && band.include?("pandorga_inline _title")
 fail!("band note is still painted by script") unless band.include?("page_headers")
 fail!("project inventory has a name and no role") unless band.include?('role="region"') && band.include?('aria-label="Explore projects"')
 headers = File.read(File.expand_path("../../_plugins/content_headers.rb", __dir__))

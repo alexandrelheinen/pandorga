@@ -33,6 +33,15 @@ module Jekyll
 
       return if base.empty?
 
+      # A shell with no local headers.yml still paints the band title and
+      # note. Filling them after load is what drops the projects bench.
+      unless headers_present?(site)
+        remote_headers = Pandorga::HomeShell.fetch_json("#{base}/pages/headers.json")
+        if remote_headers.is_a?(Hash) && !remote_headers.empty?
+          site.data["page_headers"] = remote_headers
+        end
+      end
+
       summary = Pandorga::HomeShell.fetch_json("#{base}/pages/home/summary.json")
       if summary.is_a?(Hash)
         html = Pandorga::HomeShell.summary_html(summary["body_markdown"])
@@ -54,6 +63,11 @@ module Jekyll
     end
 
     private
+
+    def headers_present?(site)
+      headers = site.data["page_headers"]
+      headers.is_a?(Hash) && !headers.empty?
+    end
 
     def content_root(site)
       File.join(site.source, site.config["content_root"] || "content")
@@ -111,7 +125,32 @@ module Pandorga
       site.data["home_hero_contacts_html"].to_s
     end
   end
+
+  # Emits the section title with emphasis already parsed, so the runtime
+  # does not rewrite the heading after first paint.
+  class InlineTag < Liquid::Tag
+    def initialize(tag_name, markup, tokens)
+      super
+      @name = markup.to_s.strip
+    end
+
+    def render(context)
+      Pandorga::HomeShell.inline_html(lookup(context, @name))
+    end
+
+    def lookup(context, name)
+      value = context[name]
+      return value unless value.nil?
+
+      head, tail = name.split(".", 2)
+      return nil if tail.nil? || tail.empty?
+
+      parent = context[head]
+      parent.respond_to?(:[]) ? parent[tail] : nil
+    end
+  end
 end
 
 Liquid::Template.register_tag("pandorga_specimen_preview", Pandorga::SpecimenPreviewTag)
 Liquid::Template.register_tag("pandorga_hero_contacts", Pandorga::HeroContactsTag)
+Liquid::Template.register_tag("pandorga_inline", Pandorga::InlineTag)
