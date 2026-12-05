@@ -107,9 +107,9 @@ fail!("configuration reference omits pandorga.fonts") unless ROOT.join("docs/con
 # the web face swaps in. The percentages are the measured width ratios.
 base_css = ROOT.join("assets/css/base.css").read
 {
-  "Pandorga Ancizar Sans Fallback" => ["size-adjust: 86.18%", "ascent-override: 104.43%", "descent-override: 34.81%"],
-  "Pandorga Ancizar Fallback" => ["size-adjust: 105.72%", "ascent-override: 85.13%", "descent-override: 28.38%"],
-  "Pandorga Label Fallback" => ["size-adjust: 112.98%", "ascent-override: 86.22%", "descent-override: 24.76%"]
+  "Pandorga Ancizar Sans Fallback" => ["size-adjust: 88.42%", "ascent-override: 101.79%", "descent-override: 33.93%"],
+  "Pandorga Ancizar Fallback" => ["size-adjust: 101%", "ascent-override: 89.11%", "descent-override: 29.7%"],
+  "Pandorga Label Fallback" => ["size-adjust: 111.85%", "ascent-override: 87.09%", "descent-override: 25.01%"]
 }.each do |family, decls|
   block = base_css[/font-family:\s*"#{Regexp.escape(family)}";.*?line-gap-override:\s*0%;/m]
   fail!("#{family} metric block missing") unless block

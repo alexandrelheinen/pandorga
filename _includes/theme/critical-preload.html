@@ -7,9 +7,18 @@
   JSON fan-out occupies the content host (PLT-AC-126).
 {%- endcomment -%}
 {%- if page.layout == "home" and site.data.home_hero_pool -%}
+{%- assign _hero_preload = site.data.home_hero_pool | first -%}
+{%- assign _hero_prefer = site.pandorga.home.hero_portrait | default: "" | downcase -%}
+{%- if _hero_prefer != blank -%}
 {%- for _hero in site.data.home_hero_pool -%}
-<link rel="preload" as="image" href="{{ _hero.src }}"{% if _hero.srcset %} imagesrcset="{{ _hero.srcset }}"{% endif %}{% if _hero.sizes %} imagesizes="{{ _hero.sizes }}"{% endif %} fetchpriority="high" />
+{%- assign _hero_src = _hero.src | downcase -%}
+{%- if _hero_src contains _hero_prefer -%}
+{%- assign _hero_preload = _hero -%}
+{%- break -%}
+{%- endif -%}
 {%- endfor -%}
+{%- endif -%}
+<link rel="preload" as="image" href="{{ _hero_preload.src }}"{% if _hero_preload.srcset %} imagesrcset="{{ _hero_preload.srcset }}"{% endif %}{% if _hero_preload.sizes %} imagesizes="{{ _hero_preload.sizes }}"{% endif %} fetchpriority="high" />
 <script>
   window.__pandorgaHeroPool = {{ site.data.home_hero_pool | jsonify }};
 </script>

@@ -48,7 +48,8 @@ fail!("generator does not read local projects") unless plugin.include?('"collect
 fail!("specimen tag is not registered") unless plugin.include?("pandorga_specimen_preview")
 
 preload = ROOT.join("_includes/theme/critical-preload.html").read
-fail!("known pool is not preloaded") unless preload.include?('rel="preload" as="image"')
+fail!("known pool is not preloaded") unless preload.scan('rel="preload" as="image"').length == 1
+fail!("every pool entry is preloaded") if preload.include?("{%- for _hero in site.data.home_hero_pool -%}\n<link")
 fail!("preload is not gated on the pool") unless preload.include?("home_hero_pool")
 fail!("inline pool is not read") unless preload.include?("__pandorgaHeroPool")
 fail!("portrait JSON is not first when the pool is remote") unless preload.include?("pages/home/portraits.json")

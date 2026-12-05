@@ -33,35 +33,39 @@
 @font-face {
   font-family: "Pandorga Ancizar Fallback";
   src: local("Times New Roman"), local("Times"), local("Liberation Serif");
-  /* Ancizar Serif at weight 400, the title weight, is 105.72% as wide as
-     Liberation Serif on a multi-word title. Ascent 900 and descent 300 per
-     1000 units, divided by that scale, so the line box matches the web face. */
-  size-adjust: 105.72%;
-  ascent-override: 85.13%;
-  descent-override: 28.38%;
+  /* Ancizar Serif at weight 400 is 101% as wide as Liberation Serif on a
+     section title and a long sentence. The previous 105.72% was wide enough
+     to wrap "Articles & Notes" onto a second line until the web face arrived.
+     Ascent 900 and descent 300 per 1000 units, divided by that scale. */
+  size-adjust: 101%;
+  ascent-override: 89.11%;
+  descent-override: 29.7%;
   line-gap-override: 0%;
 }
 
 @font-face {
   font-family: "Pandorga Ancizar Sans Fallback";
   src: local("Arial"), local("Helvetica"), local("Liberation Sans"), local("sans-serif");
-  /* Ancizar Sans at weight 300, the reading weight, is 86.18% as wide as
-     Liberation Sans (Arial's metric twin) on an English paragraph. The
-     unscaled 100% face was wide enough to change the line count when the
-     web face arrived, which moved the bands under the hero. Ascent 900 and
-     descent 300 per 1000 units, divided by that scale. */
-  size-adjust: 86.18%;
-  ascent-override: 104.43%;
-  descent-override: 34.81%;
+  /* Ancizar Sans at weight 350, the phone reading weight, is 88.42% as
+     wide as Liberation Sans on an English paragraph. Weight 300 is 87.78%
+     and weight 400 is 89.04%; one face at the phone weight keeps the
+     projects copy from gaining a line when the web face arrives. Ascent
+     900 and descent 300 per 1000 units, divided by that scale. */
+  size-adjust: 88.42%;
+  ascent-override: 101.79%;
+  descent-override: 33.93%;
   line-gap-override: 0%;
 }
 
 @font-face {
   font-family: "Pandorga Label Fallback";
   src: local("Times New Roman"), local("Times"), local("Liberation Serif");
-  size-adjust: 112.98%;
-  ascent-override: 86.22%;
-  descent-override: 24.76%;
+  /* Marcellus SC at weight 400 is 111.85% as wide as Liberation Serif
+     on a short label. Ascent and descent keep the same em box as the
+     previous 112.98% face, divided by the new scale. */
+  size-adjust: 111.85%;
+  ascent-override: 87.09%;
+  descent-override: 25.01%;
   line-gap-override: 0%;
 }
 
