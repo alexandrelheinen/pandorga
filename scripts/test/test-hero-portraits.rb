@@ -125,11 +125,14 @@ home_css = HOME_CSS.read
 check!(home_css.include?("background: black"),
        "the plate waits on black")
 plate_img = home_css[/^\.home-hero-plate img \{.*?\n\}/m]
-check!(plate_img&.match?(/opacity:\s*0/) && plate_img.match?(/transition:[^;]*opacity/m),
-       "the photograph stays hidden and fades in, got #{plate_img.inspect}")
+check!(plate_img && !plate_img.match?(/opacity:\s*0/) && !plate_img.match?(/transition:[^;]*opacity/m),
+       "PLT-AC-126: the photograph must not fade in, got #{plate_img.inspect}")
+hidden = home_css[/^\.home-hero-plate img:not\(\[src\]\) \{.*?\n\}/m]
+check!(hidden&.match?(/opacity:\s*0/),
+       "PLT-AC-126: a plate with no src stays transparent, got #{hidden.inspect}")
 shown = home_css[/^\.home-hero-plate img\.is-shown \{.*?\n\}/m]
 check!(shown&.match?(/opacity:\s*1/),
-       "a ready photograph fades to full opacity, got #{shown.inspect}")
+       "a ready photograph is full opacity, got #{shown.inspect}")
 # Scoped to the hero rules: other home cards (the Rascunhos posters,
 # PLT-AC-49) may use 4:3. Any spacing of 4/3 counts.
 hero_crops = home_css.scan(/([^{}]*home-hero[^{}]*)\{([^{}]*)\}/).select do |_selector, body|
@@ -160,16 +163,18 @@ check!(body.include?("data-hero-portrait-prefer"),
        "optional prefer pin must be read from data-hero-portrait-prefer")
 check!(body.include?("return next();"),
        "a failed image load must try the next pool file")
-check!(body.include?("probe.onload = function ()"), "src must change from the image onload")
-onload = body[/probe\.onload = function \(\) \{.*?\n        \};/m]
-check!(onload&.include?("img.src = nextSrc") && onload.include?("img.alt = nextAlt") &&
-         onload.include?("img.classList.add('is-shown')"),
-       "src, alt, and the fade-in must be applied together after load, got #{onload.inspect}")
-check!(onload && onload.index("applyHeroPortraitSources") && onload.index("img.src = nextSrc") &&
-         onload.index("applyHeroPortraitSources") < onload.index("img.src = nextSrc"),
+check!(!body.include?("probe.onload"),
+       "PLT-AC-126: src must not wait on a detached image decode")
+check!(body.include?("img.fetchPriority = 'high'"),
+       "the portrait image must use fetchPriority high")
+check!(body.include?("img.src = nextSrc"),
+       "src is assigned on the visible image")
+src_at = body.index("img.src = nextSrc")
+srcset_at = body.index("applyHeroPortraitSources(img, chosen)")
+check!(srcset_at && src_at && srcset_at < src_at,
        "srcset must be applied before src so the full file is not the first request")
-check!(body.include?("probe.fetchPriority = 'high'"),
-       "the portrait probe must use fetchPriority high")
+check!(body.include?("img.classList.add('is-shown')"),
+       "a loaded portrait still marks the plate shown")
 check!(!body.include?("landscape") && !body.include?("matchMedia"),
        "AC-HERO-08: one draw at every width, with no landscape field and no width switch")
 check!(runtime.include?("hydrateHeroPortrait();"),
@@ -179,9 +184,9 @@ later = runtime.index("hydrateHomeSections();", plate_call || 0)
 check!(plate_call && runtime.index("hydrateHeroPortrait();", plate_call) &&
          runtime.index("hydrateHeroPortrait();", plate_call) < later,
        "the plate draw must start at the beginning of hydratePageFragments")
-onerror = body[/probe\.onerror = function \(\) \{.*?\n        \};/m]
+onerror = body[/function onError\(\) \{.*?\n        \}/m]
 check!(onerror && !onerror.include?("img.src") && !onerror.include?("is-shown"),
-       "a failed image load must leave the plate black, got #{onerror.inspect}")
+       "a failed image load must not mark the plate shown, got #{onerror.inspect}")
 check!(!body.include?("sessionStorage") && !body.include?("localStorage"),
        "the draw must not persist a choice")
 check!(runtime.include?("hydrateHeroPortrait();"), "hydratePageFragments must draw the plate")

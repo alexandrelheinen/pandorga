@@ -69,6 +69,9 @@ layout: shell
             <span class="ledger-frame-crosshairs" aria-hidden="true"></span>
             <figure class="home-hero-plate">
               <img alt="" width="1600" height="900" fetchpriority="high" decoding="sync" data-content-hero-portrait{% if _hero_portrait_prefer != blank %} data-hero-portrait-prefer="{{ _hero_portrait_prefer | escape }}"{% endif %} />
+              <script>
+                if (window.__pandorgaApplyHero) window.__pandorgaApplyHero();
+              </script>
               <span class="ledger-frame-corners" aria-hidden="true"></span>
             </figure>
           </div>
