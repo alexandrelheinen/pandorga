@@ -124,6 +124,24 @@ end
     warn "FAIL test-examples-build: #{name} build edited the source _redirects"
     exit 1
   end
+  unless html.include?('rel="alternate"') && html.include?('application/atom+xml') && html.include?('href="/feed.xml"')
+    warn "FAIL test-examples-build: #{name} home does not link the Atom feed"
+    exit 1
+  end
+  if html.include?("pandorga-static-summary")
+    warn "FAIL test-examples-build: #{name} shell baked a detail summary"
+    exit 1
+  end
+  feed_path = example.join("_site/feed.xml")
+  unless feed_path.file?
+    warn "FAIL test-examples-build: #{name} missing feed.xml"
+    exit 1
+  end
+  feed = feed_path.read
+  unless feed.include?('xmlns="http://www.w3.org/2005/Atom"') && feed.include?("<updated>")
+    warn "FAIL test-examples-build: #{name} feed is not Atom\n#{feed}"
+    exit 1
+  end
   if name == "full"
     %w[
       /articles/2026-01-01-welcome/
@@ -132,8 +150,8 @@ end
       /products/ledger-tool/
     ].each do |path|
       loc = "#{origin}#{path}"
-      if sitemap.include?("<loc>#{loc}</loc>")
-        warn "FAIL test-examples-build: sitemap lists detail #{loc}"
+      unless sitemap.include?("<loc>#{loc}</loc>")
+        warn "FAIL test-examples-build: sitemap missing detail #{loc}"
         exit 1
       end
       page = example.join("_site#{path}index.html")
@@ -141,6 +159,24 @@ end
         warn "FAIL test-examples-build: static detail page #{page}"
         exit 1
       end
+    end
+    unless feed.include?("Welcome to the full example") && feed.include?("A short draft note") && feed.include?("Demo Kit")
+      warn "FAIL test-examples-build: feed missing entry titles\n#{feed}"
+      exit 1
+    end
+    if feed.include?("/products/ledger-tool/")
+      warn "FAIL test-examples-build: feed lists a product"
+      exit 1
+    end
+  else
+    loc = "#{origin}/articles/2026-01-01-hello/"
+    unless sitemap.include?("<loc>#{loc}</loc>")
+      warn "FAIL test-examples-build: sitemap missing detail #{loc}"
+      exit 1
+    end
+    unless feed.include?("Hello from Pandorga")
+      warn "FAIL test-examples-build: minimal feed missing the article title\n#{feed}"
+      exit 1
     end
   end
   unless html.include?('application/ld+json') && html.include?('"@type": "Person"')

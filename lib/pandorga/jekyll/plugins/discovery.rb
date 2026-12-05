@@ -12,10 +12,14 @@ module Pandorga
 
       def generate(site)
         origin = Pandorga::Discovery.origin(site.config)
-        paths = Pandorga::Discovery.public_paths(site.pages)
+        entries = site.data["writing_index"]
+        paths = Pandorga::Discovery.public_paths(site.pages) + Pandorga::Discovery.detail_paths(entries)
+        lastmods = Pandorga::Discovery.detail_lastmods(origin, entries)
         sitemap = Pandorga::Discovery.absolute(origin, "/sitemap.xml")
-        emit(site, "sitemap.xml", Pandorga::Discovery.sitemap_xml(origin, paths))
+        emit(site, "sitemap.xml", Pandorga::Discovery.sitemap_xml(origin, paths.uniq, lastmods: lastmods))
         emit(site, "robots.txt", Pandorga::Discovery.robots_txt(sitemap))
+        feed = Pandorga::Discovery.atom_feed(origin, entries, site_name: Pandorga::Discovery.site_name(site.config))
+        emit(site, "feed.xml", feed)
       end
 
       private

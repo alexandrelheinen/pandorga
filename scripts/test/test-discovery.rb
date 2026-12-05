@@ -73,6 +73,7 @@ plugins_serve = ROOT.join("_plugins/local_detail_rewrites.rb").read
 fail!("the two local serve copies diverged") unless serve == plugins_serve
 fail!("local serve skips a detail URL") if serve.include?("static_index?")
 fail!("local serve does not rewrite detail URLs") unless serve.include?("ContentDetailPaths.rewrite_path(req.path)")
+fail!("local serve does not apply detail metadata") unless serve.include?("Pandorga::DetailMeta.apply_to_response!")
 
 detail = ROOT.join("_includes/content-runtime/50-detail.html").read
 fail!("the client does not set the canonical link") unless detail.include?("setCanonicalLink")

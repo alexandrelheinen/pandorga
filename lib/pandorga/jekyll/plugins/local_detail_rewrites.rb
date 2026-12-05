@@ -4,6 +4,7 @@ require "jekyll/commands/serve"
 require "json"
 require "net/http"
 require "uri"
+require "pandorga/detail_meta"
 require_relative "content_detail_paths"
 
 # Mirrors Cloudflare _redirects detail rewrites during `jekyll serve` so
@@ -114,12 +115,17 @@ module Jekyll
             return
           end
 
+          original = req.path
           target = ContentDetailPaths.rewrite_path(req.path)
           if target
             req.instance_variable_set(:@path, target)
             req.instance_variable_set(:@path_info, target)
           end
           content_detail_do_GET(req, res)
+
+          if target
+            Pandorga::DetailMeta.apply_to_response!(res, original, instance_variable_get(:@root))
+          end
 
           if req.path.end_with?(".json")
             res["Cache-Control"] = "no-cache, no-store, must-revalidate"
