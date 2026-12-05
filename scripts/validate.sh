@@ -107,6 +107,11 @@ for test in "${TESTS[@]}"; do
   fi
 done
 
+echo "-- scripts/test/test-inline-math-width.mjs"
+if ! node scripts/test/test-inline-math-width.mjs; then
+  failed=1
+fi
+
 echo "-- scripts/test/test-detail-meta.mjs"
 if ! node scripts/test/test-detail-meta.mjs; then
   failed=1

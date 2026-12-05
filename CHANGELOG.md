@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Inline formulas stay in the line on a phone. Size containment and the
+  inline-block scroll box were collapsing every typeset symbol to width 0.
+  Display equations still scroll inside the column.
+- The home preloads one hero photograph, the pinned portrait or the first
+  pool entry, instead of every portrait at high priority.
+- Ancizar Sans, Ancizar Serif, and Marcellus SC fallbacks use the measured
+  phone and title widths, so a font swap moves the projects band less.
+
 ## 2.5.1
 
 - The home hero photograph paints as soon as it has a `src`. It no longer
