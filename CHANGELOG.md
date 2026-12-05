@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 2.5.2
+
 - Inline formulas stay in the line on a phone. Size containment and the
   inline-block scroll box were collapsing every typeset symbol to width 0.
   Display equations still scroll inside the column.
