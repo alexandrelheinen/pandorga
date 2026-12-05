@@ -3,6 +3,30 @@
 ADR-style log for constraints that diverge from or freeze choices in
 [spec.md](spec.md). Newest first.
 
+## ADR-005: Detail metadata at the edge, not a page per entry
+
+Date: 2026-12-05  
+Status: accepted  
+Refs: `PLT-AC-35`, `PLT-AC-122`, [features/detail-metadata.md](features/detail-metadata.md)
+
+`PLT-AC-35` used to say the sitemap does not list detail URLs. That
+clause is superseded by `PLT-AC-122`. The rest of `PLT-AC-35` stands:
+one listing shell, no HTML file per entry, splat 200 lines kept for
+hosts that do not run the function.
+
+1.7.2 generated a static page per entry. A text published only to the
+content store then 404ed, because Pages does not rebuild for content.
+Returning to that build would make crawler metadata stale for the same
+reason. The function reads the writing index that content publish
+already uploads, then rewrites the shell response. The body stays in
+the content JSON.
+
+Pages does not apply `_redirects` or `_headers` to a path a Function
+serves. The function therefore owns the detail status line, and it
+copies the listing shell asset's response headers onto the rewritten
+HTML. A header rule that matches only the detail path does not apply
+there.
+
 ## ADR-004: Selected-state contrast for highlighter pills
 
 Date: 2026-10-20  

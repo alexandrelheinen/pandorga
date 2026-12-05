@@ -13,6 +13,26 @@ is `Pandorga::VERSION` (`lib/pandorga/version.rb`).
 
 Read [CHANGELOG.md](../CHANGELOG.md) before you bump.
 
+## Detail metadata (2.5.0)
+
+No new `pandorga:` key. The build command already runs
+`pandorga install-functions`, which now writes
+`functions/_lib/site-config.js` from `identity`, `content.base_url`, and
+the explicit 3xx detail rules in `_redirects`.
+
+Article, post, project, and product URLs are still the listing shell.
+On Cloudflare Pages a Function rewrites the head from
+`data/writing_index.json`, returns 404 for an unknown slug, and serves
+`/sitemap.xml` and `/feed.xml` from that index. The shell links the
+feed. A content publish updates those responses without a shell rebuild.
+
+The splat 200 lines stay in the published `_redirects`. Pages does not
+apply them on a path the Function serves. A static host still uses them,
+and the build writes detail URLs into the sitemap and writes `feed.xml`
+from the writing index it can see.
+
+See [features/detail-metadata.md](features/detail-metadata.md).
+
 ## Listing clip, reading menu, and home bench (2.4.1)
 
 Bug fix only. No config change.
@@ -182,9 +202,10 @@ the source file is missing:
 ```
 
 The source file is not edited. Specific 301 lines stay where they are.
-The sitemap does not list detail URLs. The client sets the canonical
-link and `og:url` when the entry renders. The shell does not emit
-Article or BlogPosting JSON-LD.
+The client sets the canonical link and `og:url` when the entry renders.
+The shell file does not emit Article or BlogPosting JSON-LD. From 2.5.0
+the Pages Function adds those tags, and the detail URLs, on the
+response. See Detail metadata above.
 
 `jekyll serve` rewrites every detail URL onto the listing shell.
 
