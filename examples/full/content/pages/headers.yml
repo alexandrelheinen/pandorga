@@ -2,10 +2,12 @@ articles:
   title: Articles
   kicker: Writing
   note: Long-form essays from the full example.
+  accent: green
 blog:
   title: Rascunhos
   kicker: Caderno
   note: Notas curtas e rascunhos.
+  accent: ochre
 projects:
   title: Projects
   kicker: Systems

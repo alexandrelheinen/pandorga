@@ -442,13 +442,16 @@
       fillHomeSectionSlot(root.querySelector('[data-content-section-title]'), section.title, true);
       fillHomeSectionSlot(root.querySelector('[data-content-section-note]'), section.note, true);
       /* Page accent from headers.yml (`accent: green|ochre`). Applied on the
-       * home band so the section title marker, CTAs and chips follow the same
-       * hue as the listing page. Blue is the site default — no class. */
-      var accent = String(section.accent || '').trim().toLowerCase();
+       * home band so the separator, title marker, and CTAs follow the listing
+       * page. A missing key keeps the accent the band was built with. An
+       * empty value, or blue, is the site primary — no class. */
       var band = root.closest('section') || root;
-      ['green', 'ochre'].forEach(function (name) {
-        band.classList.toggle('page-accent--' + name, accent === name);
-      });
+      if (section.accent != null) {
+        var accent = String(section.accent).trim().toLowerCase();
+        ['green', 'ochre'].forEach(function (name) {
+          band.classList.toggle('page-accent--' + name, accent === name);
+        });
+      }
       /* A header left with no text and no link goes with its rule, and the
        * band keeps a name from its data-home-label (PLT-AC-52). On the index
        * references band, keep a neutral rule-only plate edge so Sources /

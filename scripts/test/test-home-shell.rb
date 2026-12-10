@@ -25,7 +25,7 @@ fail!("longest project ignored the longer blurb") unless winner["title"] == "Lon
 html = Pandorga::HomeShell.preview_html(winner)
 fail!("preview is not a named project link") unless html.include?("home-project-link--preview")
 fail!("preview drops the title") unless html.include?("Longer title")
-fail!("preview still paints the blurb") if html.include?("clearly the longest blurb")
+fail!("preview drops the summary") unless html.include?("home-project-summary") && html.include?("clearly the longest blurb")
 fail!("preview escapes nothing") if html.include?("<script")
 escaped = Pandorga::HomeShell.preview_html({ "title" => "A <b> &", "tagline" => "x" })
 fail!("preview does not escape the title") unless escaped.include?("A &lt;b&gt; &amp;")

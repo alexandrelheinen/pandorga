@@ -292,8 +292,10 @@ layout: shell
           }
           var fragment = document.createDocumentFragment();
           portfolio.forEach(function (entry) {
-            fragment.appendChild(runtime.renderHomeProjectLink(asItem(entry), {
-              href: entry.url || runtime.projectUrl(entry.slug)
+            var item = asItem(entry);
+            fragment.appendChild(runtime.renderHomeProjectLink(item, {
+              href: entry.url || runtime.projectUrl(entry.slug),
+              preview: runtime.listingPreview(item)
             }));
           });
           list.innerHTML = '';
