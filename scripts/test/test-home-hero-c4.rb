@@ -18,42 +18,30 @@ def fail!(msg)
   true
 end
 
-# PLT-AC-88 — One-row icon strip above specimen from 1024px.
-unless HOME.include?("PLT-AC-88: from 1024px the Projects bench is a one-row icon strip")
-  failed = 1 if fail!("PLT-AC-88: home.css must document the one-row desk strip")
+# PLT-AC-88 — Named project links in the column from 1024px. The hero plate stretches.
+unless HOME.include?("PLT-AC-88: from 1024px the Projects column is a named link list")
+  failed = 1 if fail!("PLT-AC-88: home.css must document the named project list")
 end
-unless HOME.match?(/@media \(min-width: 1024px\)[\s\S]*\.home-projects-bench\s*\{[^}]*display:\s*flex/)
-  failed = 1 if fail!("PLT-AC-88: the desktop bench must stack as a column")
+unless HOME.match?(/\.home-project-index\s*\{[^}]*display:\s*flex[^}]*flex-direction:\s*column/m)
+  failed = 1 if fail!("PLT-AC-88: the project list must stack as a column")
 end
-unless HOME.match?(/@media \(min-width: 1024px\)[\s\S]*\.home-projects-inventory-wrap\s*\{[^}]*order:\s*-1/)
-  failed = 1 if fail!("PLT-AC-88: icon buttons must sit above the specimen")
-end
-unless HOME.match?(/@media \(min-width: 1024px\)[\s\S]*\.home-project-inventory\s*\{[^}]*gap:\s*2px/)
-  failed = 1 if fail!("PLT-AC-88: desk icon gap must be tight (2px)")
+unless HOME.match?(/@media \(min-width: 1024px\)[\s\S]*\.home-project-index\s*\{[^}]*width:\s*100%/)
+  failed = 1 if fail!("PLT-AC-88: the desktop list must span the column")
 end
 unless HOME.match?(/@media \(min-width: 1024px\)[\s\S]*\.home-band\[data-home-kind="portfolio"\] \.home-band-inner[\s\S]{0,400}?padding-top:\s*4px/)
-  failed = 1 if fail!("PLT-AC-88: portfolio top pad must be 4px so the tick meets the hero")
+  failed = 1 if fail!("PLT-AC-88: portfolio top pad must be 4px so the bar meets the hero")
 end
-unless HOME.match?(/@media \(min-width: 1024px\)[\s\S]*\.home-specimen-figure > \.ledger-poster[\s\S]{0,240}?aspect-ratio:\s*16\s*\/\s*9/)
-  failed = 1 if fail!("PLT-AC-88: the specimen plate must stay 16:9 and span the card")
-end
-unless HOME.match?(/@media \(min-width: 1024px\)[\s\S]*-webkit-line-clamp:\s*2/)
-  failed = 1 if fail!("PLT-AC-88: the desktop specimen title must wrap to two lines")
-end
-unless HOME.match?(/@media \(min-width: 1024px\)[\s\S]*max-height:\s*calc\(var\(--type-body\) \* var\(--leading-body\) \* 2\)/)
-  failed = 1 if fail!("PLT-AC-88: the desktop tagline must stop at two lines")
+unless HOME.match?(/\.home-project-name\s*\{[^}]*font-size:\s*var\(--type-card\)/)
+  failed = 1 if fail!("PLT-AC-88: project names must use the card title size, under the section title")
 end
 if HOME.match?(/--home-specimen-plate-height:\s*15\.3125rem/)
   failed = 1 if fail!("PLT-AC-88: desktop must not keep the 15.3125rem specimen cap")
 end
-if HOME.match?(/\.home-project-specimen[^{]*\{[^}]*display:\s*none/)
-  failed = 1 if fail!("PLT-AC-88: the specimen card must stay visible")
+if HOME.match?(/\.home-project-inventory-row\b/) || HOME.match?(/\.home-projects-bench\b/)
+  failed = 1 if fail!("PLT-AC-88: the icon strip and specimen bench must be gone")
 end
-unless HOME.match?(/\.home-projects-bench[\s\S]{0,800}?margin-inline:\s*auto/)
-  failed = 1 if fail!("PLT-AC-88: tablet island must keep margin-inline: auto")
-end
-unless SPEC.include?("One-row icon strip") && SPEC.include?("hero plate stretches")
-  failed = 1 if fail!("PLT-AC-88: spec must describe the one-row strip and the stretched hero plate")
+unless SPEC.include?("named project list") && SPEC.include?("hero plate stretches")
+  failed = 1 if fail!("PLT-AC-88: spec must describe the named project list and the stretched hero plate")
 end
 
 # PLT-AC-89 — soft edgeless overlay, no panel behind copy

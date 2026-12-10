@@ -349,11 +349,23 @@
       return label.length < 2 ? '0' + label : label;
     }
 
-    /* Rack card for the home portfolio bench.
-     * Desktop contents (PLT-AC-88): icon glyph + name; the selected row opens
-     * the 16:9 plate and, when width allows, a clamped presentation blurb.
-     * The mobile strip shows the project glyph only. Selectable rows update
-     * the specimen below 1024px. */
+    /* Home portfolio row. The name is the control: one link per project,
+       no icon rack, plate, tags, or blurb. Those stay on the projects index. */
+    function renderHomeProjectLink(item, options) {
+      options = options || {};
+      var f = blockFields(item);
+      var fm = f.fm;
+      var href = options.href || '#';
+      var name = fm.project || f.title || item.slug || '';
+      var link = document.createElement('a');
+      link.className = 'home-project-link';
+      link.setAttribute('href', href);
+      link.innerHTML = '<span class="home-project-name">' + escapeHtml(name) + '</span>';
+      return link;
+    }
+
+    /* Rack card kept for the projects index and absent-field checks.
+     * The home band no longer paints it (PLT-AC-88). */
     function renderProjectInventoryRow(item, options) {
       options = options || {};
       var f = blockFields(item);

@@ -281,53 +281,56 @@ sheets.each do |path|
   end
 end
 
-# PLT-AC-41 / CR-21d. Home project inventory rows use the square icon mark;
-# desktop bench is a button-width track + specimen with column-gap ≤ 2×
-# button gap; specimen plate is 16:9; rack titles use --type-card; below
-# 900px the rack tile glyphs are calc(1.375rem + 2pt).
+# PLT-AC-88. The home projects column is a list of named links. The hero
+# still stretches to that column. Section bands open on a full accent bar,
+# and contrast bands sit on the panel step.
 home_sheet = strip_comments(File.read(CSS_ROOT.join("ledger/home.css")))
 %w[
   home-project-inventory-copy
   home-project-inventory-resources
   home-project-inventory-resource
+  home-projects-bench
+  home-project-inventory-row
+  home-project-specimen
 ].each do |retired_home|
   if home_sheet.match?(/[.#]#{Regexp.escape(retired_home)}\b/)
-    errors << "assets/css/ledger/home.css: .#{retired_home} must be removed (PLT-AC-41)"
+    errors << "assets/css/ledger/home.css: .#{retired_home} must be removed (PLT-AC-88)"
   end
 end
 require_declarations(
   errors, "assets/css/ledger/home.css", home_sheet,
-  ".home-project-inventory-media", ["aspect-ratio: 1 / 1"]
+  ".home-project-index", ["display: flex", "flex-direction: column", "width: 100%"]
 )
 require_declarations(
   errors, "assets/css/ledger/home.css", home_sheet,
-  ".home-projects-bench", ["grid-template-columns: var(--home-icon-btn-size) max-content", "column-gap: calc(var(--space-xs) * 2)", "width: max-content", "margin-inline: auto"]
+  ".home-project-link", ["display: flex", "background: transparent", "text-decoration: none"]
 )
-# PLT-AC-88: one-row icon strip above specimen from 1024px.
 require_declarations(
   errors, "assets/css/ledger/home.css", home_sheet,
-  ".home-projects-bench", ["width: 100%", "margin-inline: 0", "display: flex"]
+  ".home-project-name", ["font-family: var(--font-content-title)", "font-size: var(--type-card)"]
+)
+require_declarations(
+  errors, "assets/css/ledger/home.css", home_sheet,
+  ".home-ledger > .home-band--contrast:not(.home-band--hero)", ["background-color: var(--color-panel-contrast)"]
+)
+require_declarations(
+  errors, "assets/css/ledger/home.css", home_sheet,
+  ".home-band:not(.home-band--hero) .ledger-section-banner::before", ["width: 100%", "height: 4px", "background: var(--color-primary)"]
 )
 unless home_sheet.include?("padding-inline: var(--home-masthead-gutter)")
   errors << "assets/css/ledger/home.css: portfolio inner must pad with --home-masthead-gutter (PLT-AC-88)"
 end
 unless home_sheet.match?(/\.home-band\[data-home-kind="portfolio"\] \.home-band-inner[\s\S]{0,500}?padding-top:\s*4px/)
-  errors << "assets/css/ledger/home.css: portfolio inner must pad-top 4px so the tick meets the hero (PLT-AC-88)"
+  errors << "assets/css/ledger/home.css: portfolio inner must pad-top 4px so the bar meets the hero (PLT-AC-88)"
 end
 unless home_sheet.match?(/\.home-band\[data-home-kind="portfolio"\] \.home-band-inner[\s\S]{0,500}?padding-bottom:\s*0/)
-  errors << "assets/css/ledger/home.css: portfolio inner must drop bottom pad so specimen meets the hero (PLT-AC-87)"
+  errors << "assets/css/ledger/home.css: portfolio inner must drop bottom pad so the column meets the hero (PLT-AC-87)"
 end
 unless home_sheet.match?(/\.home-band\[data-home-kind="portfolio"\] \.home-band-inner[\s\S]{0,500}?justify-content:\s*flex-start/)
   errors << "assets/css/ledger/home.css: portfolio inner must top-align so bottoms can meet (PLT-AC-87)"
 end
-unless home_sheet.match?(/@media \(min-width: 1024px\)[\s\S]*\.home-specimen-strip\s*\{[^}]*display:\s*none/)
-  errors << "assets/css/ledger/home.css: desktop must hide the specimen folio/label/year strip"
-end
-unless home_sheet.match?(/\.home-projects-inventory-wrap\s*\{[^}]*order:\s*-1/)
-  errors << "assets/css/ledger/home.css: icon buttons must sit above the specimen (PLT-AC-88)"
-end
-unless home_sheet.match?(/@media \(min-width: 1024px\)[\s\S]*\.home-project-inventory\s*\{[^}]*gap:\s*2px/)
-  errors << "assets/css/ledger/home.css: desk icon gap must be 2px (PLT-AC-88)"
+unless home_sheet.match?(/@media \(min-width: 1024px\)[\s\S]*\.home-project-index\s*\{[^}]*width:\s*100%/)
+  errors << "assets/css/ledger/home.css: the desktop project list must span the column (PLT-AC-88)"
 end
 unless home_sheet.match?(/\.home-band\[data-home-kind="portfolio"\] \.ledger-section-banner[\s\S]{0,200}?padding-top:\s*var\(--space-lg\)/)
   errors << "assets/css/ledger/home.css: portfolio banner pad under hairline must match writing bands (space-lg)"
@@ -337,12 +340,6 @@ unless home_sheet.match?(/\.ledger-section-banner--rule-only\s*\{[^}]*padding-to
 end
 unless home_sheet.match?(/\.home-band:has\(\+\s*\.home-band--index[^)]*rule-only[^)]*\)\s*\{[^}]*border-bottom:\s*0/m)
   errors << "assets/css/ledger/home.css: band before index rule-only must drop border-bottom (no double hairline under Rascunhos)"
-end
-unless home_sheet.match?(/max-height:\s*calc\(var\(--type-body\) \* var\(--leading-body\) \* 2\)/)
-  errors << "assets/css/ledger/home.css: specimen tagline must clamp to two lines (PLT-AC-88)"
-end
-if home_sheet.match?(/\.home-project-specimen[^{]*\{[^}]*display:\s*none/)
-  errors << "assets/css/ledger/home.css: the specimen card must stay visible (PLT-AC-88)"
 end
 if home_sheet.match?(/\.home-band--hero\s*\{[^}]*width:\s*calc\(100%\s*-\s*var\(--home-masthead-gutter\)\)/m)
   errors << "assets/css/ledger/home.css: hero must stay full column width (PLT-AC-88)"
@@ -356,33 +353,15 @@ end
 unless home_sheet.match?(/\.home-band\[data-home-kind="portfolio"\][\s\S]{0,400}?align-self:\s*start/)
   errors << "assets/css/ledger/home.css: desktop Projects must size the masthead row (PLT-AC-87)"
 end
-if home_sheet.match?(/\.home-project-inventory-title[^{]*\{[^}]*text-overflow:\s*ellipsis/)
-  errors << "assets/css/ledger/home.css: .home-project-inventory-title must not ellipsize (PLT-AC-88)"
-end
 if home_sheet.match?(/--mk-h:\s*0\.42em/)
   errors << "assets/css/ledger/home.css: thin 0.42em selected mark bar must be gone (PLT-AC-105)"
 end
 if home_sheet.include?("data-contents-select")
   errors << "assets/css/ledger/home.css: data-contents-select switch must be removed (PLT-AC-105)"
 end
-unless home_sheet.match?(/\.home-project-inventory-row\.is-selected[^{]*\{[^}]*background:\s*var\(--color-surface-high\)/m)
-  errors << "assets/css/ledger/home.css: selected icon button must use --color-surface-high (PLT-AC-88)"
-end
 if home_sheet.match?(/--home-specimen-plate-height:\s*15\.3125rem/)
   errors << "assets/css/ledger/home.css: desktop must not keep 15.3125rem (PLT-AC-88)"
 end
-require_declarations(
-  errors, "assets/css/ledger/home.css", home_sheet,
-  ".home-specimen-strip .ledger-meta", ["display: block", "white-space: normal"]
-)
-require_declarations(
-  errors, "assets/css/ledger/home.css", home_sheet,
-  ".home-project-inventory-title", ["font-size: var(--type-card)"]
-)
-require_declarations(
-  errors, "assets/css/ledger/home.css", home_sheet,
-  ".home-project-inventory-row .home-project-inventory-glyph", ["font-size: calc(1.125rem + 2pt)"]
-)
 [
   "45.6%",
   "minmax(0, 7fr)",
@@ -437,14 +416,8 @@ if home_sheet.include?("100cqi") || home_sheet.include?("1.85rem, 2.6vw") || hom
   errors << "assets/css/ledger/home.css: hero title must not use cqi/vw clamps (PLT-AC-98)"
 end
 
-# PLT-AC-69. Inventory / project logo icon font-sizes +2pt.
-require_declarations(
-  errors, "assets/css/ledger/home.css", home_sheet,
-  ".home-project-inventory-glyph", ["font-size: calc(1.25rem + 2pt)"]
-)
-unless home_sheet.include?("calc(1.375rem + 2pt)") && home_sheet.include?("calc(1.25rem + 2pt)")
-  errors << "assets/css/ledger/home.css: inventory icon sizes must be +2pt larger than 2.2.1 rem values (PLT-AC-69)"
-end
+# PLT-AC-69. Superseded on the home list: project names replaced the icon
+# buttons, so home.css no longer sizes inventory glyphs.
 
 # PLT-AC-70. Home section titles one step larger (--type-section / --type-section-lg).
 require_declarations(

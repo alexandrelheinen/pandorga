@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- The home projects column is a list of project names. Each name links to
+  that project. The icon strip and the specimen card are gone.
+- Home sections open on a full accent bar, and contrast bands sit on the
+  panel step, so a new section is visible on desktop and on a phone.
+
 ## 2.5.4
 
 - Home band titles and notes are in the first HTML when the content API

@@ -23,9 +23,9 @@ winner = Pandorga::HomeShell.longest_project(projects)
 fail!("longest project ignored the longer blurb") unless winner["title"] == "Longer title"
 
 html = Pandorga::HomeShell.preview_html(winner)
-fail!("preview is not a specimen card") unless html.include?("home-project-specimen--preview")
-fail!("preview drops the 16:9 plate") unless html.include?('class="ledger-poster"')
-fail!("preview drops the blurb") unless html.include?("clearly the longest blurb")
+fail!("preview is not a named project link") unless html.include?("home-project-link--preview")
+fail!("preview drops the title") unless html.include?("Longer title")
+fail!("preview still paints the blurb") if html.include?("clearly the longest blurb")
 fail!("preview escapes nothing") if html.include?("<script")
 escaped = Pandorga::HomeShell.preview_html({ "title" => "A <b> &", "tagline" => "x" })
 fail!("preview does not escape the title") unless escaped.include?("A &lt;b&gt; &amp;")
@@ -78,11 +78,10 @@ fail!("a baked portrait still fetches portraits.json ahead of the image") unless
 fail!("a detail document is not requested ahead of the listing") unless preload.include?('start(detailPath, "high")') && preload.include?('"/articles/", "articles"')
 
 band = ROOT.join("_includes/home/band-listing.html").read
-fail!("band does not render the specimen preview") unless band.include?("pandorga_specimen_preview")
+fail!("band does not render the project preview") unless band.include?("pandorga_specimen_preview")
+fail!("band does not render the named index") unless band.include?("home-project-index")
 
 home_css = ROOT.join("assets/css/ledger/home.css").read
-fail!("preview card stays on the 32rem lock") unless home_css.include?(".home-project-specimen.home-project-specimen--preview")
-fail!("preview plate is not 16:9") unless home_css.include?(".home-project-specimen--preview .ledger-poster")
-fail!("empty inventory row has no height") unless home_css.match?(/\.home-project-inventory:empty \{\s*min-height: var\(--home-icon-btn-size\);/)
+fail!("empty project index has no height") unless home_css.match?(/\.home-project-index:empty \{\s*min-height:/)
 
 puts "PASS test-home-shell"

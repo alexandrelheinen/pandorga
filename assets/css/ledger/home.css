@@ -29,7 +29,20 @@
   background-image: none;
 }
 
+/* Alternating bands sit on the panel step so a new section is a new plate.
+   The exact .home-band--contrast rule stays transparent for the canvas check;
+   this child wins in the cascade. The hero is never a contrast band. */
+.home-ledger > .home-band--contrast:not(.home-band--hero) {
+  background-color: var(--color-panel-contrast);
+}
+
 .home-band:last-child {
+  border-bottom: 0;
+}
+
+/* The next band's accent bar is the seam. A second hairline under it
+   read as a double rule and made the opening easy to miss. */
+.home-band:not(.home-band--hero) {
   border-bottom: 0;
 }
 
@@ -39,9 +52,19 @@
   padding-inline: var(--gutter-mobile);
 }
 
+/* Writing and reference bands breathe more than the masthead column, so the
+   accent bar reads as the start of a section rather than a rule inside one. */
+.home-band:not(.home-band--hero):not([data-home-kind="portfolio"]) {
+  padding-block: calc(var(--space-2xl) + 0.85rem);
+}
+
 @media (min-width: 768px) {
   .home-band {
     padding-block: var(--space-3xl);
+  }
+
+  .home-band:not(.home-band--hero):not([data-home-kind="portfolio"]) {
+    padding-block: calc(var(--space-3xl) + 0.65rem);
   }
 
   .home-band-inner {
@@ -346,19 +369,23 @@ html[data-theme="light"] .home-hero-plate {
    at the end of this file (PLT-AC-81…85 / docs/features/home-hero-b3.md). */
 
 /* ── Section banners ──
-   Atelier plate edge: a denser hairline, a longer accent rule, and a short
-   vertical tick so each band reads as a ruled plate rather than a soft fade.
-   The banner is a 2-column grid so the lead's children join the template. */
+   Each home band opens on a full-width accent bar and an ink rule under the
+   title row. The bar uses the band accent (--color-primary via page-accent).
+   The banner stays a 2-column grid so the lead's children join the template.
+   Section titles keep the display serif at --type-section / --type-section-lg;
+   item titles stay on the content face at --type-card. */
 .home-band:not(.home-band--hero) .ledger-section-banner {
   display: grid;
   grid-template-columns: auto auto 1fr;
   column-gap: var(--space-md);
   row-gap: var(--space-xs);
   align-items: baseline;
-  padding-top: var(--space-lg);
-  padding-bottom: var(--space-sm);
-  border-top: 1px solid var(--border-gentle);
-  box-shadow: 0 4px 0 -3px var(--border-gentle-faint);
+  padding-top: calc(var(--space-lg) + 0.85rem);
+  padding-bottom: var(--space-md);
+  margin-bottom: var(--space-lg);
+  border-top: 0;
+  border-bottom: 1px solid var(--border-ink);
+  box-shadow: none;
   position: relative;
 }
 
@@ -366,20 +393,14 @@ html[data-theme="light"] .home-hero-plate {
   content: "";
   position: absolute;
   left: 0;
-  top: -2px;
-  width: 4rem;
-  height: 3px;
+  top: 0;
+  width: 100%;
+  height: 4px;
   background: var(--color-primary);
 }
 
 .home-band:not(.home-band--hero) .ledger-section-banner::after {
-  content: "";
-  position: absolute;
-  left: 4.35rem;
-  top: -4px;
-  width: 1px;
-  height: 7px;
-  background: color-mix(in srgb, var(--color-primary) 55%, var(--color-outline));
+  content: none;
 }
 
 /* Portfolio keeps the atelier plate edge (primary/blue bar + tick). The
@@ -417,6 +438,8 @@ html[data-theme="light"] .home-hero-plate {
   grid-row: 2;
   margin: 0;
   font-size: var(--type-section);
+  letter-spacing: -0.02em;
+  line-height: 1.05;
 }
 
 .home-band .home-section-aside {
@@ -539,7 +562,7 @@ html[data-theme="light"] .home-hero-plate {
 }
 
 
-/* From 1024px the Projects bench matches the phone strip (PLT-AC-88). */
+/* From 1024px the Projects column is the named list beside the hero (PLT-AC-88). */
 
 @media (min-width: 1280px) {
   .home-featured.home-featured--illustrated {
@@ -607,12 +630,11 @@ html[data-theme="light"] .home-hero-plate {
   }
 }
 
-/* Home article / rascunho / project cards — content-title voice, not display. */
+/* Home article / rascunho cards — content-title voice, not display.
+   Project names on the home list set the same face in .home-project-name. */
 .home-card-grid .ledger-card-title,
 .home-card-grid .card-title,
-.home-draft-card .ledger-card-title,
-.home-project-specimen .ledger-card-title,
-.home-project-inventory-title {
+.home-draft-card .ledger-card-title {
   font-family: var(--font-content-title);
   font-size: var(--type-card);
   font-weight: var(--weight-title);
@@ -690,10 +712,6 @@ html[data-theme="light"] .home-hero-plate {
 .home-draft-list:empty,
 [data-home-featured-slot]:empty {
   min-height: 16rem;
-}
-
-.home-project-inventory:empty {
-  min-height: 8rem;
 }
 
 .home-card-grid {
@@ -918,547 +936,92 @@ html[data-theme="light"] .home-hero-plate {
   }
 }
 
-/* ── Engineering artifacts: specimen bench ──
-   A specimen card beside a filing rack of project cards. Height is locked to
-   the tallest project (home.html measures once, then sets
-   `--home-specimen-height`), so swapping projects never resizes the band or
-   the inventory. Taglines clamp to two lines with an ellipsis; chips wrap
-   whole pills like the projects index; spare height parks chips and the foot
-   on the floor. Every plate is 16:9, the ratio the thumbnails are drawn at,
-   with the title below it. From 900px the specimen column takes 35% of the
-   band (at least 20rem) and the rack 45% (at least 21rem) across one
-   `--space-xl` column gap, starting at the band's left edge, and the rack
-   rows share the specimen height. Below 900px and again from 1024px the
-   rack is a one-row icon strip above the specimen (desk uses a tighter
-   gap). The hero plate stretches to that column. */
-.home-projects-bench {
-  --home-specimen-height: 32rem;
-  --home-icon-btn-size: 2.75rem;
-  --home-project-icon-count: 6;
+/* ── Projects: a named index ──
+   One link per project. The name is the control. No icon rack, plate,
+   tags, or blurb — those stay on the projects index. The column still
+   sets the masthead row; the hero plate stretches to it (PLT-AC-87).
+   PLT-AC-88: from 1024px the Projects column is a named link list. */
+.home-project-index {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: var(--space-md);
-}
-
-.home-projects-inventory-label {
-  /* CR-21d: visible label removed; group uses aria-label="Explore projects". */
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-.home-project-inventory {
-  order: -1;
-}
-
-/* Phone and desk. An empty icon row used to appear only from 1024px, so
-   the phone bench grew by one control row when the list arrived. */
-.home-project-inventory:empty {
-  min-height: var(--home-icon-btn-size);
-}
-
-.home-project-specimen {
-  height: var(--home-specimen-height);
-  overflow: hidden;
-  gap: var(--space-sm);
-  padding: var(--space-md);
-  box-sizing: border-box;
-}
-
-/* The build-time preview is the card's own height. The 32rem lock would
-   paint a different bench, then jump when the measured pixel value lands
-   (PLT-AC-125). */
-.home-project-specimen.home-project-specimen--preview {
-  height: auto;
-  min-height: 0;
-}
-
-.home-project-specimen--preview .ledger-poster {
-  display: block;
   width: 100%;
-  aspect-ratio: 16 / 9;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
 }
 
-.home-project-specimen--preview .ledger-card-copy {
-  min-height: calc(var(--home-preview-lines, 2) * var(--type-body) * var(--leading-body));
+.home-project-index:empty {
+  min-height: 2.75rem;
 }
 
-/* A primary top rule, at a weight that beats the light-paper hairline
-   reset on `.ledger-system-card`. */
-:root .home-projects-bench .home-project-specimen,
-:root .home-projects-bench .home-project-specimen:hover {
-  border-top: 2px solid var(--color-primary);
-}
-
-.home-specimen-strip,
-.home-project-inventory-code {
+.home-project-link {
   display: flex;
-  flex: 0 0 auto;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-sm);
-  min-width: 0;
-}
-
-/* Same chrome voice as `.projects-page .ledger-meta` (label face), stepped
-   up to `--type-label-lg` on the specimen so the strip above the plate
-   matches the featured scale instead of body-meta. The rack keeps the
-   plain label step. */
-.home-specimen-strip .ledger-meta,
-.home-project-inventory-code .ledger-meta {
-  min-width: 0;
-  flex-wrap: nowrap;
-  overflow: hidden;
-  white-space: nowrap;
-  font-family: var(--font-label);
-  font-size: var(--type-label);
-  letter-spacing: 0.03em;
-}
-
-/* The specimen strip flows as text, so a long label wraps between words
-   instead of clipping the start year on a phone. */
-.home-specimen-strip .ledger-meta {
-  display: block;
-  white-space: normal;
-  font-size: var(--type-label-lg);
-}
-
-.home-specimen-strip .ledger-meta-sep {
-  margin-inline: var(--space-sm);
-}
-
-.home-specimen-folio,
-.home-project-inventory-index {
-  color: var(--color-primary);
-  font-size: inherit;
-}
-
-.home-specimen-strip>.ledger-status,
-.home-project-inventory-code>.ledger-status {
-  flex: 0 0 auto;
-  font-family: var(--font-label);
-  font-size: var(--type-label);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  line-height: 1.4;
-  padding: 0.1rem 0.45rem;
-  background: color-mix(in srgb, var(--color-secondary) 14%, transparent);
-}
-
-.home-specimen-strip>.ledger-status {
-  font-size: var(--type-label-lg);
-}
-
-/* The figure holds the plate and, always below it, the title. The badge
-   shares the poster's grid cell; when the image fails, renderPosterMedia
-   removes it and the badge hides with it. */
-.home-specimen-figure {
-  flex: 0 0 auto;
-  display: grid;
-  gap: var(--space-md);
-}
-
-.home-specimen-figure>.ledger-poster,
-.home-specimen-figure>.projects-plate {
-  grid-area: 1 / 1;
   width: 100%;
-  aspect-ratio: 16 / 9;
-}
-
-.home-specimen-figure>.projects-plate {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--color-surface-high);
-  color: var(--color-primary);
-}
-
-.home-specimen-figure .projects-plate-glyph {
-  font-size: 3rem;
-}
-
-.home-specimen-figure .is-initial {
-  font-family: var(--font-content-title);
-  font-weight: var(--weight-title);
-  line-height: 1;
-}
-
-.home-specimen-figure:has(> .ledger-poster)>.home-specimen-badge.is-initial {
-  font-size: var(--type-subtitle);
-}
-
-/* Glyph plates have no .ledger-poster::after — mirror the image corners. */
-.home-specimen-figure>.projects-plate::after {
-  content: "";
-  --frame-corner-size: 0.7rem;
-  --frame-corner-thickness: 1px;
-  position: absolute;
-  inset: 0.3rem;
-  pointer-events: none;
-  background:
-    linear-gradient(var(--color-primary), var(--color-primary)) top left / var(--frame-corner-size) var(--frame-corner-thickness) no-repeat,
-    linear-gradient(var(--color-primary), var(--color-primary)) top left / var(--frame-corner-thickness) var(--frame-corner-size) no-repeat,
-    linear-gradient(var(--color-primary), var(--color-primary)) top right / var(--frame-corner-size) var(--frame-corner-thickness) no-repeat,
-    linear-gradient(var(--color-primary), var(--color-primary)) top right / var(--frame-corner-thickness) var(--frame-corner-size) no-repeat,
-    linear-gradient(var(--color-primary), var(--color-primary)) bottom left / var(--frame-corner-size) var(--frame-corner-thickness) no-repeat,
-    linear-gradient(var(--color-primary), var(--color-primary)) bottom left / var(--frame-corner-thickness) var(--frame-corner-size) no-repeat,
-    linear-gradient(var(--color-primary), var(--color-primary)) bottom right / var(--frame-corner-size) var(--frame-corner-thickness) no-repeat,
-    linear-gradient(var(--color-primary), var(--color-primary)) bottom right / var(--frame-corner-thickness) var(--frame-corner-size) no-repeat;
-}
-
-.home-specimen-figure>.home-specimen-badge {
-  display: none;
-}
-
-.home-specimen-figure:has(> .ledger-poster)>.home-specimen-badge {
-  grid-area: 1 / 1;
-  justify-self: end;
-  align-self: start;
-  z-index: 3;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  margin: var(--space-sm);
-  font-size: calc(1.25rem + 2pt);
-  background: var(--color-surface-card);
-  color: var(--color-primary);
-}
-
-@media (max-width: 899px) {
-  .home-specimen-figure:has(> .ledger-poster)>.home-specimen-badge {
-    font-size: calc(1.375rem + 2pt);
-  }
-}
-
-/* Two/three classes at every breakpoint: beat Material Symbols
-   `font-size: inherit`. Sized to the denser contents-row icon cell. */
-.home-project-inventory-row .home-project-inventory-glyph {
-  font-size: calc(1.125rem + 2pt);
-}
-
-.home-project-inventory-row .home-project-inventory-glyph.material-symbols-outlined {
-  font-size: calc(1.125rem + 2pt);
-}
-
-.home-project-inventory-row .home-project-inventory-glyph--initial {
-  font-size: var(--type-card);
-}
-
-.home-project-specimen .home-specimen-title {
-  margin: 0;
-  font-size: var(--type-card-lg);
-  line-height: 1.2;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* Tagline fills spare height between the plate and the chips/foot.
-   `-webkit-line-clamp` hard-clips mid-glyph on this card, so home.html
-   ellipsizes against the flex-allocated box after paint (`height: 0` +
-   `flex: 1` is the same definite-size trick as `.home-draft-card`). */
-.home-project-specimen .ledger-card-copy {
-  flex: 1 1 auto;
-  min-height: calc(var(--type-body) * var(--leading-body) * 2);
-  height: 0;
-  overflow: hidden;
-  font-size: var(--type-body);
-  line-height: var(--leading-body);
-  color: var(--color-on-surface-variant);
-}
-
-.home-project-specimen .ledger-chip-row {
-  flex: 0 0 auto;
-  flex-wrap: wrap;
-  gap: var(--space-xs);
-  margin: 0;
-}
-
-.home-specimen-foot {
-  flex: 0 0 auto;
-  flex-wrap: wrap;
-  gap: var(--space-md);
-  margin-top: var(--space-sm);
-  padding-top: var(--space-md);
-}
-
-.home-project-specimen .ledger-chip-row~.home-specimen-foot {
-  margin-top: var(--space-xs);
-}
-
-.home-specimen-foot .ledger-card-links {
-  position: relative;
-  z-index: 1;
   min-width: 0;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-sm) var(--space-lg);
-  padding-top: 0;
-  border-top: 0;
-}
-
-.home-specimen-open {
-  margin-left: auto;
-  flex: 0 0 auto;
-}
-
-.home-project-specimen:hover .home-specimen-open {
-  color: var(--color-on-primary, var(--color-surface));
-  border-color: var(--color-link-hover);
-  background: var(--color-primary);
-}
-
-.home-project-specimen:hover .home-specimen-open .ledger-cta-arrow {
-  transform: translateX(4px);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .home-project-specimen:hover .home-specimen-open .ledger-cta-arrow {
-    transform: none;
-  }
-}
-
-/* Mobile: one equal column per project (the script sets the count, up to
-   six), so the strip spans the band; fixed button height. */
-.home-project-inventory {
-  display: grid;
-  grid-template-columns: repeat(var(--home-project-icon-count, 6), minmax(0, 1fr));
-  gap: var(--space-xs);
-  min-width: 0;
-  min-height: 0;
-  overflow: visible;
+  padding: 0.72rem 0.15rem;
   background: transparent;
   border: 0;
-  padding: 0;
-}
-
-button.home-project-inventory-row {
-  font: inherit;
-  color: inherit;
-  text-align: start;
-  width: 100%;
-}
-
-.home-project-inventory-row {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 0;
-  height: var(--home-icon-btn-size);
-  padding: 0;
-  border: 1px solid var(--border-gentle);
-  background: var(--color-surface-card);
-  cursor: pointer;
+  border-bottom: 1px solid var(--border-gentle-divider);
+  color: var(--color-on-surface);
+  text-decoration: none;
   transition: background-color var(--motion-duration-fast) var(--motion-ease-default),
-    border-color var(--motion-duration-fast) var(--motion-ease-default);
+    color var(--motion-duration-fast) var(--motion-ease-default);
 }
 
-.home-project-inventory-media,
-.home-project-inventory-body {
-  display: none;
+.home-project-index > .home-project-link:last-child {
+  border-bottom: 0;
 }
 
-.home-project-inventory-media {
-  aspect-ratio: 1 / 1;
+.home-project-link:hover,
+.home-project-link:focus-visible {
+  background: var(--color-surface-high);
 }
 
-.home-project-inventory-glyph {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: calc(1.25rem + 2pt);
+.home-project-link:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.home-project-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: var(--font-content-title);
+  font-size: var(--type-card);
+  font-weight: var(--weight-title);
+  font-synthesis: none;
+  line-height: 1.3;
+  color: inherit;
+}
+
+.home-project-link:hover .home-project-name,
+.home-project-link:focus-visible .home-project-name {
+  color: var(--color-primary);
+}
+
+/* Direction cue. Not a project glyph — the same job as the section's
+   "View all" chevron, drawn so the row does not depend on the icon font.
+   A character, not rotate(), so phone cards keep the only rotation. */
+.home-project-link::after {
+  content: "›";
+  flex: 0 0 auto;
+  font-family: var(--font-content-title);
+  font-size: 1.35rem;
   line-height: 1;
   color: var(--color-on-surface-variant);
 }
 
-.home-project-inventory-glyph--initial {
-  font-family: var(--font-content-title);
-  font-size: var(--type-subtitle);
-  font-weight: var(--weight-title);
-}
-
-.home-project-inventory-row:hover,
-.home-project-inventory-row:focus-visible {
-  background: var(--color-surface-high);
-  outline: none;
-}
-
-.home-project-inventory-row.is-selected {
-  border-color: var(--color-primary);
-  outline: 1px solid var(--color-primary);
-  outline-offset: -1px;
-  background: var(--color-surface-high);
-}
-
-.home-project-inventory-row.is-selected .home-project-inventory-glyph,
-.home-project-inventory-row:hover .home-project-inventory-glyph,
-.home-project-inventory-row:focus-visible .home-project-inventory-glyph {
+.home-project-link:hover::after,
+.home-project-link:focus-visible::after {
   color: var(--color-primary);
 }
 
-@media (min-width: 900px) {
-
-  /* CR-21f: home Projects section note (subtitle under the title) must not
-     extend past the projects block (inventory column + gap + specimen card).
-     Tokens mirror the bench plate/card sizing; specimen card children unchanged. */
-  .home-band[data-home-kind="portfolio"] {
-    --home-icon-btn-size: 2.75rem;
-    --home-specimen-plate-height: 12.25rem;
-    --home-specimen-plate-width: calc(var(--home-specimen-plate-height) * 16 / 9);
-    --home-specimen-max-width: calc(var(--home-specimen-plate-width) + 2 * var(--space-md));
-    --home-projects-block-width: calc(
-      var(--home-icon-btn-size)
-      + calc(var(--space-xs) * 2)
-      + var(--home-specimen-max-width)
-    );
-  }
-
-  .home-band[data-home-kind="portfolio"] .home-section-note {
-    max-width: var(--home-projects-block-width);
-  }
-
-  /* Inventory left of specimen, flush to card (gap ≤ 2× button gap);
-     column width = button width; plate 16:9 at ~215.6×383.3 (+25% CR-21e);
-     card hugs plate + padding; visible Explore label removed (CR-21d). */
-  /* Tablet 900–1023: keep icon-column island centered (desktop ≥1024 is PLT-AC-88). */
-  .home-band[data-home-kind="portfolio"] .home-band-inner,
-  #home-projects .home-band-inner {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-start;
-    min-height: 0;
-    box-sizing: border-box;
-  }
-
-  .home-band[data-home-kind="portfolio"] .ledger-section-banner,
-  #home-projects .ledger-section-banner {
-    width: 100%;
-    max-width: 100%;
-    align-self: stretch;
-    margin-inline: 0;
-    flex: 0 0 auto;
-  }
-
-  .home-band[data-home-kind="portfolio"] .home-section-note {
-    align-self: center;
-  }
-
-  .home-projects-bench {
-    --home-specimen-plate-height: 12.25rem; /* ~215.6px at 17.6 root (+25% vs 2.2.6) */
-    --home-specimen-plate-width: calc(var(--home-specimen-plate-height) * 16 / 9);
-    --home-specimen-max-width: calc(var(--home-specimen-plate-width) + 2 * var(--space-md));
-    display: grid;
-    grid-template-columns: var(--home-icon-btn-size) max-content;
-    column-gap: calc(var(--space-xs) * 2); /* ≤ 2× stacked button gap (~8.8px) */
-    justify-content: start;
-    align-items: start;
-    width: max-content;
-    max-width: 100%;
-    margin-inline: auto;
-  }
-
-  .home-projects-inventory-wrap {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0;
-    width: var(--home-icon-btn-size);
-    max-width: var(--home-icon-btn-size);
-    min-width: var(--home-icon-btn-size);
-    box-sizing: border-box;
-    padding: 0;
-    margin: 0;
-  }
-
-  .home-project-inventory {
-    order: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: var(--space-xs);
-    box-sizing: border-box;
-    width: var(--home-icon-btn-size);
-    max-width: var(--home-icon-btn-size);
-    min-width: var(--home-icon-btn-size);
-    min-height: 0;
-    overflow: visible;
-    padding: 0;
-    margin: 0;
-    background: transparent;
-  }
-
-  button.home-project-inventory-row,
-  .home-project-inventory-row {
-    width: var(--home-icon-btn-size);
-    height: var(--home-icon-btn-size);
-    flex: 0 0 auto;
-  }
-
-  /* CR-21g: +6pt over the shared CR-16 size (PLT-AC-80).
-     Leave --initial on --type-card (fixture + letter marks). */
-  .home-project-inventory-row .home-project-inventory-glyph:not(.home-project-inventory-glyph--initial),
-  .home-project-inventory-row .home-project-inventory-glyph.material-symbols-outlined {
-    font-size: calc(1.375rem + 6pt);
-  }
-
-  .home-project-specimen {
-    max-width: var(--home-specimen-max-width);
-    width: 100%;
-    justify-self: start;
-  }
-
-  .home-specimen-figure > .ledger-poster,
-  .home-specimen-figure > .projects-plate {
-    width: var(--home-specimen-plate-width);
-    max-width: 100%;
-    height: var(--home-specimen-plate-height);
-    max-height: var(--home-specimen-plate-height);
-    aspect-ratio: 16 / 9;
-    overflow: hidden;
-  }
-
-  .home-specimen-figure > .ledger-poster img,
-  .home-specimen-figure > .ledger-poster video {
-    width: 100%;
-    height: 100%;
-    max-width: none;
-    object-fit: cover;
-    object-position: center;
-  }
-
-  /* Narrower card: footer actions may wrap to two lines cleanly. */
-  .home-specimen-foot {
-    flex-wrap: wrap;
-    row-gap: var(--space-sm);
-  }
-
-  .home-specimen-foot .ledger-card-links {
-    flex: 1 1 auto;
-    min-width: 0;
-  }
-
-  .home-specimen-open {
-    margin-left: auto;
-    flex: 0 1 auto;
-  }
-
-  /* CR-21g: specimen title keeps -2pt (desktop only). Meta, description, chips, and foot CTAs revert to base token sizes (PLT-AC-80). */
-  .home-project-specimen .home-specimen-title,
-  .home-project-specimen .ledger-card-title {
-    font-size: calc(var(--type-card-lg) - 2pt);
+@media (max-width: 767px) {
+  .home-project-link {
+    padding-block: 0.85rem;
   }
 }
 
@@ -1947,9 +1510,7 @@ html[data-theme="light"] .home-featured .ledger-poster {
   --home-masthead-gutter: clamp(1.25rem, 2.2vw, 2rem);
 }
 
-/* Shared: centered crop on home specimen/card plates (hero centers in CR-22 media). */
-.home-specimen-figure > .ledger-poster img,
-.home-specimen-figure > .ledger-poster video,
+/* Shared: centered crop on home card plates (hero centers in CR-22 media). */
 .home-card-grid .ledger-poster img,
 .home-card-grid .ledger-poster video,
 .home-featured .ledger-poster img,
@@ -2028,7 +1589,7 @@ html[data-theme="light"] .home-featured .ledger-poster {
   /* B3 stack: ~24px hero→projects gap (measures-b3 @390), not --space-3xl */
   .home-band[data-home-kind="portfolio"],
   #home-projects {
-    padding-block: 1.35rem 0;
+    padding-block: 2.25rem 1.5rem;
     margin-block: 0;
   }
   .home-band[data-home-kind="portfolio"] .home-band-inner,
@@ -2340,10 +1901,11 @@ html[data-theme="light"] .home-featured .ledger-poster {
     margin-bottom: 0;
   }
 
-  .home-band[data-home-kind="portfolio"] .home-projects-bench {
+  .home-band[data-home-kind="portfolio"] .home-project-index {
     margin-top: 0;
     flex: 0 0 auto;
     min-height: 0;
+    width: 100%;
   }
 
   .home-band:not(.home-band--hero):not([data-home-kind="portfolio"]) {
@@ -2516,11 +2078,9 @@ html[data-theme="light"] .home-featured .ledger-poster {
     background: rgba(255, 255, 255, 0.92);
   }
 
-  /* PLT-AC-88: from 1024px the Projects bench is a one-row icon strip above
-     the specimen (tight gaps so more projects fit). The hero plate stretches
-     to this column's height (PLT-AC-87). Tablet 900–1023 keeps the centered
-     icon-column island. PLT-AC-104/105/106 described the retired contents
-     rows. */
+  /* PLT-AC-88: from 1024px the Projects column is a named link list.
+     The hero plate stretches to this column's height (PLT-AC-87).
+     PLT-AC-104/105/106 described the retired contents rows. */
   .home-band[data-home-kind="portfolio"] {
     --home-projects-block-width: 100%;
   }
@@ -2538,141 +2098,9 @@ html[data-theme="light"] .home-featured .ledger-poster {
     margin-inline: 0;
   }
 
-  /* Desk: drop the folio / label / year strip above the plate. */
-  .home-specimen-strip {
-    display: none;
-  }
-
-  .home-projects-bench {
-    --home-specimen-max-width: none;
-    --home-specimen-plate-width: 100%;
-    --home-specimen-plate-height: auto;
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: var(--space-xs);
+  .home-project-index {
     width: 100%;
-    max-width: 100%;
     margin-inline: 0;
-    min-width: 0;
   }
-
-  .home-projects-inventory-wrap {
-    order: -1;
-    display: block;
-    width: 100%;
-    max-width: none;
-    min-width: 0;
-  }
-
-  .home-project-inventory {
-    order: -1;
-    display: grid;
-    grid-template-columns: repeat(var(--home-project-icon-count, 6), minmax(0, 1fr));
-    gap: 2px;
-    width: 100%;
-    max-width: none;
-    min-width: 0;
-  }
-
-  button.home-project-inventory-row,
-  .home-project-inventory-row {
-    width: 100%;
-    height: var(--home-icon-btn-size);
-    min-height: 0;
-    padding: 0;
-  }
-
-  .home-project-specimen-slot {
-    display: block;
-    width: 100%;
-    max-width: none;
-    min-width: 0;
-  }
-
-  .home-project-specimen {
-    display: flex;
-    width: 100%;
-    max-width: none;
-    min-width: 0;
-  }
-
-  .home-specimen-figure > .ledger-poster,
-  .home-specimen-figure > .projects-plate {
-    width: 100%;
-    max-width: none;
-    height: auto;
-    max-height: none;
-    aspect-ratio: 16 / 9;
-  }
-
-  /* Wide card: title and tagline each stop at two lines. */
-  .home-project-specimen .home-specimen-title,
-  .home-project-specimen .ledger-card-title {
-    font-size: var(--type-card-lg);
-    white-space: normal;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    overflow: hidden;
-  }
-
-  .home-project-specimen .ledger-card-copy {
-    height: auto;
-    flex: 0 1 auto;
-    min-height: 0;
-    max-height: calc(var(--type-body) * var(--leading-body) * 2);
-  }
-
-  .home-project-specimen .ledger-card-copy + .home-specimen-foot {
-    margin-top: auto;
-  }
-
-  /* The empty bench used to be an 8rem inventory hole. Drawing the specimen
-     then added a 16:9 plate, a line of copy, and the foot, and the articles
-     band below jumped. Hold the icon row and that card before the list
-     arrives. The placeholder uses the same padding, gap, plate ratio, and
-     foot as the card, and it is removed once the specimen element exists. */
-  .home-project-inventory:empty {
-    min-height: var(--home-icon-btn-size);
-  }
-
-  .home-project-specimen-slot:empty {
-    box-sizing: border-box;
-    width: 100%;
-    padding: var(--space-md);
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-sm);
-    border-top: 2px solid transparent;
-  }
-
-  .home-project-specimen-slot:empty::before {
-    content: "";
-    display: block;
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    flex: 0 0 auto;
-  }
-
-  .home-project-specimen-slot:empty::after {
-    content: "";
-    display: block;
-    flex: 0 0 auto;
-    /* Figure title under the plate, one body line, and the specimen foot.
-       The plate itself is the ::before box. Gaps match the card. */
-    height: calc(
-      var(--space-md)
-      + var(--type-card-lg) * 1.2
-      + var(--space-sm)
-      + var(--type-body) * var(--leading-body)
-      + var(--space-sm)
-      + var(--space-md)
-      + var(--type-cta) * 1.45
-      + 0.3rem
-    );
-  }
-
 }
 

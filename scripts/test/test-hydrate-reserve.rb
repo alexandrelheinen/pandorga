@@ -68,10 +68,11 @@ fail!("inventory renderer missing") unless selectable
 fail!("selectable inventory row is still an article with role=button") if selectable.include?("role', 'button'") || selectable.include?('role", "button"') || selectable.include?("setAttribute('role'")
 fail!("selectable inventory row is not a button") unless selectable.include?("createElement(selectable ? 'button' : 'article')")
 
-# PLT-AC-121. From 1024px the empty specimen slot holds the plate, title,
-# copy line, and foot so drawing the project does not push the next band.
-slot = home_css[/\.home-project-specimen-slot:empty::before \{[^}]+\}/m]
-fail!("specimen slot does not reserve a 16:9 plate") unless slot && slot.include?("aspect-ratio: 16 / 9")
-fail!("empty inventory still reserves 8rem on the desk") if home_css.match?(/min-width:\s*1024px[\s\S]*\.home-project-inventory:empty \{[^}]*min-height:\s*8rem/)
+# PLT-AC-121. Before the project names are drawn, the empty index keeps a
+# row of height so the next band does not jump. The build-time preview is
+# one named link (PLT-AC-125).
+slot = home_css[/\.home-project-index:empty \{[^}]+\}/m]
+fail!("project index does not reserve a row") unless slot && slot.include?("min-height:")
+fail!("empty inventory still reserves 8rem on the desk") if home_css.match?(/min-height:\s*8rem/)
 
 puts "PASS test-hydrate-reserve"

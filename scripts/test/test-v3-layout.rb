@@ -450,8 +450,10 @@ end
 # 49.10 Projects --------------------------------------------------------------
 item(10) do
   h = "ledger/home.css"
-  expect(h, ".home-project-inventory-row", {
-    background: "var(--color-surface-card)", "border" => "1px solid var(--border-gentle)"
+  expect(h, ".home-project-link", {
+    background: "transparent",
+    "display" => "flex",
+    "border-bottom" => "1px solid var(--border-gentle-divider)"
   })
   no_contrast_surface(h, /home-project/)
   p = "ledger/projects.css"

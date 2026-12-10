@@ -44,7 +44,7 @@ end
 home = ROOT.join("_layouts/home.html").read
 fail!("home paint still runs before the runtime") unless home.scan("pandorga:runtime").length >= 2
 fail!("home bands still fill in one turn") unless home.include?("scheduler.yield") && home.include?("await afterPaint()")
-fail!("specimen measurement does not yield") unless home.include?("await measureTallestSpecimen()")
+fail!("portfolio fill does not yield") unless home.include?("await afterPaint()") && home.include?("paintPortfolio")
 fail!("home still fills every band inside one callback") if home.include?("sections.forEach(function (section) { fillBand(section, index); })")
 fragments = ROOT.join("_includes/content-runtime/60-fragments.html").read
 fail!("home section markdown still runs in one turn") unless fragments.include?("function yieldToMain()") &&
@@ -70,7 +70,7 @@ fail!("lighthouse script does not load the home lists") unless checker
 fail!("list check runs only after the score") unless score && checker < score
 
 probe = ROOT.join("scripts/check_home_lists.mjs").read
-fail!("probe ignores the project inventory") unless probe.include?("#home-projects .home-project-inventory-row")
+fail!("probe ignores the project links") unless probe.include?("#home-projects .home-project-link")
 fail!("probe ignores article cards") unless probe.include?("#home-articles .home-featured, #home-articles .ledger-card")
 fail!("probe ignores the phone viewport") unless probe.include?("name: 'mobile'")
 fail!("probe ignores the desktop viewport") unless probe.include?("name: 'desktop'")

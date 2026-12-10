@@ -47,24 +47,18 @@ module Pandorga
       list.max_by { |entry| [blurb_for(entry).length, entry["title"].to_s.length] }
     end
 
+    # One named row, so the column has a height before the list script
+    # replaces it. The blurb stays off the home row (PLT-AC-88).
     def preview_html(entry)
       return "" unless entry.is_a?(Hash)
 
       title = entry["title"].to_s.strip
-      blurb = blurb_for(entry)
-      return "" if title.empty? && blurb.empty?
+      return "" if title.empty?
 
-      title = "Project" if title.empty?
-      plate = '<div class="ledger-poster" aria-hidden="true"></div>'
-      lines = preview_lines(blurb)
-      copy = blurb.empty? ? "" : %(<p class="ledger-card-copy font-body" style="--home-preview-lines: #{lines}">#{escape(blurb)}</p>)
+      href = entry["url"].to_s.strip
+      href = "#" if href.empty?
       <<~HTML.strip
-        <article class="ledger-system-card home-project-specimen home-project-specimen--preview" aria-hidden="true">
-          <div class="home-specimen-strip"><span class="code-technical home-specimen-folio">#01</span></div>
-          <div class="home-specimen-figure">#{plate}<h3 class="card-title ledger-card-title home-specimen-title"><span class="ledger-card-stretch">#{escape(title)}</span></h3></div>
-          #{copy}
-          <div class="ledger-card-foot home-specimen-foot"><span class="ledger-cta ledger-cta--emphasis home-specimen-open" aria-hidden="true"><span>Open project</span></span></div>
-        </article>
+        <a class="home-project-link home-project-link--preview" href="#{escape(href)}" tabindex="-1" aria-hidden="true"><span class="home-project-name">#{escape(title)}</span></a>
       HTML
     end
 
@@ -147,13 +141,6 @@ module Pandorga
         icon_html = icon.empty? ? "" : %(<span class="material-symbols-outlined ledger-cta-icon" aria-hidden="true">#{escape(icon)}</span>)
         %(<a href="#{escape(href)}"#{target} class="ledger-cta ledger-cta--emphasis ledger-cta--emphasis-alt home-hero-cta">#{icon_html}<span>#{escape(name)}</span></a>)
       }.join
-    end
-
-    def preview_lines(text)
-      length = text.to_s.strip.length
-      return 2 if length.zero?
-
-      [(length / 42.0).ceil, 2].max
     end
 
     # Section titles use the same *emphasis* the runtime parses. The note

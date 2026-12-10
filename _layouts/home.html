@@ -282,12 +282,8 @@ layout: shell
         entries = entries.sort(function (a, b) {
           return Number(a.sort_order || 0) - Number(b.sort_order || 0);
         });
-        var specimenSlot = section.querySelector('[data-home-specimen]');
-        var inventorySlot = section.querySelector('[data-home-inventory]');
-        var systemTagHref = tagHrefFrom(list);
-        /* CR-21f: limit_mobile (default 6) for the <900 strip; limit_desktop
-           (default all) for the ≥900 column. Legacy home.limit ignored for
-           portfolio when the dual attrs are present (always emitted). */
+        /* limit_mobile (default 6) below 900px; limit_desktop (default all)
+           from there. Legacy home.limit is not the home list length. */
         function parsePortfolioLimit(raw, fallback) {
           if (raw == null || raw === '') return fallback;
           var s = String(raw).trim().toLowerCase();
@@ -304,257 +300,33 @@ layout: shell
           section.getAttribute('data-home-limit-desktop'), Infinity
         );
         var desktopMq = window.matchMedia('(min-width: 900px)');
-        function activePortfolioLimit() {
-          return desktopMq.matches ? limitDesktop : limitMobile;
-        }
         function slicePortfolio(source) {
-          var take = activePortfolioLimit();
+          var take = desktopMq.matches ? limitDesktop : limitMobile;
           if (!isFinite(take)) return source.slice();
           return source.slice(0, take);
         }
-        var portfolio = slicePortfolio(entries);
-        if (!portfolio.length) {
-          runtime.Listing.showErrorState(list, 'Projects could not be loaded right now.');
-          return;
-        }
-        if (!specimenSlot || !inventorySlot) {
-          fill(list, portfolio, function (entry) {
-            return runtime.renderSystemCard(asItem(entry), {
-              href: entry.url || runtime.projectUrl(entry.slug),
-              tagHref: systemTagHref,
-              glyphFallback: true
-            });
-          }, 'Projects could not be loaded right now.');
-          return;
-        }
-
-        var featuredPick = runtime.pickFeatured(entries.map(asItem), {
-          storageKey: 'home-specimen-slug',
-          eligible: function () { return true; }
-        });
-        var selectedSlug = (featuredPick && featuredPick.slug) || portfolio[0].slug;
-        /* Column count follows the visible portfolio (already sliced by the
-           active limit), so every icon stays on one row. */
-        var iconSlots = portfolio.length;
-
-        function entryBySlug(slug) {
-          return portfolio.filter(function (entry) { return entry.slug === slug; })[0] || portfolio[0];
-        }
-
-        function positionOf(slug) {
-          for (var i = 0; i < portfolio.length; i += 1) {
-            if (portfolio[i].slug === slug) return i;
+        function paintPortfolio() {
+          var portfolio = slicePortfolio(entries);
+          if (!portfolio.length) {
+            runtime.Listing.showErrorState(list, 'Projects could not be loaded right now.');
+            return;
           }
-          return 0;
-        }
-
-        /* Lock height to the tallest project so swapping never moves the
-           inventory. Remeasure on resize when the specimen column width
-           changes (chip wrap / plate width). */
-        /* `-webkit-line-clamp` fails on the specimen card (mid-glyph crop,
-           no ellipsis). Copy flexes into spare card height; fit text here. */
-        function ellipsizeSpecimenCopy(root) {
-          var copy = root.querySelector('.ledger-card-copy');
-          if (!copy) return;
-          var full = copy.getAttribute('data-full-text') || copy.textContent;
-          copy.setAttribute('data-full-text', full);
-          copy.textContent = full;
-          if (copy.scrollHeight <= copy.clientHeight + 1) return;
-
-          function fitted(n) {
-            if (n >= full.length) {
-              copy.textContent = full;
-              return copy.scrollHeight <= copy.clientHeight + 1;
-            }
-            var slice = full.slice(0, n);
-            var sp = slice.lastIndexOf(' ');
-            if (sp > Math.floor(n * 0.5)) slice = slice.slice(0, sp);
-            copy.textContent = slice.replace(/[.,;:\s]+$/u, '') + '…';
-            return copy.scrollHeight <= copy.clientHeight + 1;
-          }
-
-          var lo = 0;
-          var hi = full.length;
-          var best = 0;
-          while (lo <= hi) {
-            var mid = (lo + hi) >> 1;
-            if (fitted(mid)) {
-              best = mid;
-              lo = mid + 1;
-            } else {
-              hi = mid - 1;
-            }
-          }
-          fitted(best);
-        }
-
-        async function paintSpecimen(entry) {
-          specimenSlot.innerHTML = '';
-          specimenSlot.appendChild(runtime.renderProjectSpecimen(asItem(entry), {
-            href: entry.url || runtime.projectUrl(entry.slug),
-            tagHref: systemTagHref,
-            folio: positionOf(entry.slug) + 1,
-            openLabel: 'Open project'
-          }));
-          await afterPaint();
-          ellipsizeSpecimenCopy(specimenSlot);
-        }
-
-        async function measureTallestSpecimen() {
-          var bench = specimenSlot.closest('.home-projects-bench');
-          if (!bench) return 0;
-          var slotWidth = specimenSlot.getBoundingClientRect().width;
-          if (slotWidth < 1) return 0;
-          var benchEl = specimenSlot.closest('.home-projects-bench');
-          var maxW = 680;
-          if (benchEl) {
-            var rawMax = getComputedStyle(benchEl).getPropertyValue('--home-specimen-max-width').trim();
-            if (rawMax) {
-              var parsed = parseFloat(rawMax);
-              if (rawMax.endsWith('rem')) {
-                var rootFs = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-                parsed = parsed * rootFs;
-              }
-              if (parsed > 0) maxW = parsed;
-            }
-          }
-          /* Below 900px the max-width token is unset; use the full slot. */
-          var width = benchEl && getComputedStyle(benchEl).getPropertyValue('--home-specimen-max-width').trim()
-            ? Math.min(slotWidth, maxW)
-            : slotWidth;
-          if (width < 1) return 0;
-
-          var probe = document.createElement('div');
-          probe.setAttribute('aria-hidden', 'true');
-          probe.style.cssText = [
-            'position:absolute',
-            'visibility:hidden',
-            'pointer-events:none',
-            'left:0',
-            'top:0',
-            'width:' + Math.round(width) + 'px',
-            'height:auto',
-            'overflow:visible'
-          ].join(';');
-          bench.appendChild(probe);
-
-          var max = 0;
-          for (var i = 0; i < portfolio.length; i += 1) {
-            var entry = portfolio[i];
-            probe.innerHTML = '';
-            var card = runtime.renderProjectSpecimen(asItem(entry), {
-              href: entry.url || runtime.projectUrl(entry.slug),
-              tagHref: systemTagHref,
-              folio: i + 1,
-              openLabel: 'Open project'
-            });
-            card.style.height = 'auto';
-            card.style.minHeight = '0';
-            probe.appendChild(card);
-            max = Math.max(max, Math.ceil(card.getBoundingClientRect().height));
-            await afterPaint();
-          }
-          probe.remove();
-          return max;
-        }
-
-        async function lockSpecimenHeight() {
-          var bench = specimenSlot.closest('.home-projects-bench');
-          if (!bench) return;
-          bench.style.setProperty('--home-project-icon-count', String(iconSlots));
-          var tallest = await measureTallestSpecimen();
-          var held = Math.ceil(specimenSlot.getBoundingClientRect().height);
-          if (held > tallest) tallest = held;
-          /* Every breakpoint locks the specimen to the tallest project; from
-             900px the rack rows share that height. The preview's height is
-             the floor, so drawing the card cannot shrink the bench. */
-          if (tallest > 0) {
-            bench.style.setProperty('--home-specimen-height', tallest + 'px');
-          }
-        }
-
-        function select(slug) {
-          if (selectedSlug === slug) return;
-          selectedSlug = slug;
-          paintSpecimen(entryBySlug(slug));
-          Array.prototype.forEach.call(inventorySlot.children, function (node) {
-            var isSelected = node.getAttribute('data-slug') === selectedSlug;
-            node.classList.toggle('is-selected', isSelected);
-            node.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+          var fragment = document.createDocumentFragment();
+          portfolio.forEach(function (entry) {
+            fragment.appendChild(runtime.renderHomeProjectLink(asItem(entry), {
+              href: entry.url || runtime.projectUrl(entry.slug)
+            }));
           });
+          list.innerHTML = '';
+          list.appendChild(fragment);
         }
-
-        function paintInventory() {
-          inventorySlot.hidden = false;
-          inventorySlot.innerHTML = '';
-          /* One mobile column per project, up to six a row, so the strip
-             always spans the band. */
-          inventorySlot.style.setProperty('--home-project-icon-count', String(iconSlots));
-          portfolio.forEach(function (entry, i) {
-            var row = runtime.renderProjectInventoryRow(asItem(entry), {
-              selectable: true,
-              selected: entry.slug === selectedSlug,
-              index: i + 1
-            });
-            row.addEventListener('click', function () {
-              select(entry.slug);
-            });
-            row.addEventListener('keydown', function (event) {
-              if (event.key === 'Enter' || event.key === ' ') {
-                event.preventDefault();
-                select(entry.slug);
-              }
-            });
-            inventorySlot.appendChild(row);
-          });
-        }
-
-        await lockSpecimenHeight();
-        await paintSpecimen(entryBySlug(selectedSlug));
         await afterPaint();
-        paintInventory();
-
-        function refreshPortfolioForViewport() {
-          portfolio = slicePortfolio(entries);
-          iconSlots = portfolio.length;
-          var stillVisible = false;
-          for (var i = 0; i < portfolio.length; i += 1) {
-            if (portfolio[i].slug === selectedSlug) {
-              stillVisible = true;
-              break;
-            }
-          }
-          if (!stillVisible) selectedSlug = portfolio[0].slug;
-          return lockSpecimenHeight().then(function () {
-            return paintSpecimen(entryBySlug(selectedSlug));
-          }).then(function () {
-            paintInventory();
-          });
-        }
-
+        paintPortfolio();
         if (typeof desktopMq.addEventListener === 'function') {
-          desktopMq.addEventListener('change', function () {
-            refreshPortfolioForViewport();
-          });
+          desktopMq.addEventListener('change', function () { paintPortfolio(); });
         } else if (typeof desktopMq.addListener === 'function') {
-          desktopMq.addListener(function () {
-            refreshPortfolioForViewport();
-          });
+          desktopMq.addListener(function () { paintPortfolio(); });
         }
-
-        var resizeTimer = null;
-        var lastMeasureWidth = Math.round(specimenSlot.getBoundingClientRect().width);
-        window.addEventListener('resize', function () {
-          window.clearTimeout(resizeTimer);
-          resizeTimer = window.setTimeout(function () {
-            var nextWidth = Math.round(specimenSlot.getBoundingClientRect().width);
-            if (nextWidth === lastMeasureWidth) return;
-            lastMeasureWidth = nextWidth;
-            lockSpecimenHeight().then(function () {
-              return paintSpecimen(entryBySlug(selectedSlug));
-            });
-          }, 120);
-        });
         return;
       }
 
