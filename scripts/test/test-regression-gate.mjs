@@ -420,7 +420,7 @@ const ASSERT_EXPRESSION = `
           errors.push('Hero CTAs wrap to ' + ctaTops.size + ' rows at desktop; expected one line (PLT-AC-82)');
         }
       }
-      // PLT-AC-86 / PLT-AC-99: name fits; h1 − band h2 in [2.4, 3.0] px
+      // PLT-AC-86 / PLT-AC-99: name fits; h1 − band h2 in [5.0, 5.7] px (~4pt)
       if (title && hb.width > 40) {
         const tr = title.getBoundingClientRect();
         if (tr.right > hb.right + 1) {
@@ -431,8 +431,8 @@ const ASSERT_EXPRESSION = `
           const h1 = parseFloat(getComputedStyle(title).fontSize);
           const h2 = parseFloat(getComputedStyle(band).fontSize);
           const delta = h1 - h2;
-          if (delta < 2.4 || delta > 3.0) {
-            errors.push('Hero h1−band h2 delta ' + delta.toFixed(2) + 'px not in [2.4, 3.0] (PLT-AC-99)');
+          if (delta < 5.0 || delta > 5.7) {
+            errors.push('Hero h1−band h2 delta ' + delta.toFixed(2) + 'px not in [5.0, 5.7] (PLT-AC-99)');
           }
         }
       }

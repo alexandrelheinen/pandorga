@@ -395,12 +395,13 @@ end
 if home_sheet.match?(/Cinzel/i) || home_sheet.include?("5.55")
   errors << "assets/css/ledger/home.css must not contain Cinzel or obsolete 5.55 comments/divisors (PLT-AC-68)"
 end
-# PLT-AC-98 / PLT-AC-86 supersession: hero name = band title token + 4pt (not cqi/vw).
-unless home_sheet.include?("font-size: calc(var(--type-section) + 4pt)")
-  errors << "assets/css/ledger/home.css: hero title must be type-section + 4pt (PLT-AC-98)"
+# PLT-AC-136: hero name stays a fixed step above the band title (not cqi/vw).
+hero_block = home_sheet[/\.home-hero-title \{.*?(?=\.home-hero-summary)/m].to_s
+unless hero_block.include?("font-size: calc(var(--type-section) + 6pt)")
+  errors << "assets/css/ledger/home.css: hero title must be type-section + 6pt (PLT-AC-136)"
 end
-unless home_sheet.include?("font-size: calc(var(--type-section-lg) + 4pt)")
-  errors << "assets/css/ledger/home.css: hero title ≥768 must be type-section-lg + 4pt (PLT-AC-98)"
+unless hero_block.include?("font-size: calc(var(--type-section-lg) + 8pt)")
+  errors << "assets/css/ledger/home.css: hero title ≥768 must be type-section-lg + 8pt (PLT-AC-136)"
 end
 if home_sheet.include?("100cqi") || home_sheet.include?("1.85rem, 2.6vw") || home_sheet.include?("1.9rem, 7vw")
   errors << "assets/css/ledger/home.css: hero title must not use cqi/vw clamps (PLT-AC-98)"
@@ -409,10 +410,10 @@ end
 # PLT-AC-69. Superseded on the home list: project names replaced the icon
 # buttons, so home.css no longer sizes inventory glyphs.
 
-# PLT-AC-70. Home section titles one step larger (--type-section / --type-section-lg).
+# PLT-AC-70 / PLT-AC-136. Home section titles stay on the section tokens, plus the step.
 require_declarations(
   errors, "assets/css/ledger/home.css", home_sheet,
-  ".home-band .ledger-section-banner .section-title", ["font-size: var(--type-section)"]
+  ".home-band .ledger-section-banner .section-title", ["font-size: calc(var(--type-section) + 2pt)"]
 )
 
 # PLT-AC-71. Mobile article/post detail meta + actions redesign.
