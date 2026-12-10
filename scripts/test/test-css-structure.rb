@@ -281,9 +281,8 @@ sheets.each do |path|
   end
 end
 
-# PLT-AC-88. The home projects column is a list of named links. The hero
-# still stretches to that column. Section bands open on a full accent bar,
-# and contrast bands sit on the panel step.
+# PLT-AC-88. Four named project links under a full-width hero. Section
+# bands open on the short accent bar in that band's --color-primary.
 home_sheet = strip_comments(File.read(CSS_ROOT.join("ledger/home.css")))
 %w[
   home-project-inventory-copy
@@ -299,11 +298,11 @@ home_sheet = strip_comments(File.read(CSS_ROOT.join("ledger/home.css")))
 end
 require_declarations(
   errors, "assets/css/ledger/home.css", home_sheet,
-  ".home-project-index", ["display: flex", "flex-direction: column", "width: 100%"]
+  ".home-project-index", ["display: grid", "grid-template-columns: repeat(2, minmax(0, 1fr))", "grid-template-columns: repeat(4, minmax(0, 1fr))", "width: 100%"]
 )
 require_declarations(
   errors, "assets/css/ledger/home.css", home_sheet,
-  ".home-project-link", ["display: flex", "background: transparent", "text-decoration: none"]
+  ".home-project-link", ["display: flex", "background: var(--color-surface-card)", "border-top: 2px solid var(--color-primary)", "text-decoration: none"]
 )
 require_declarations(
   errors, "assets/css/ledger/home.css", home_sheet,
@@ -311,26 +310,20 @@ require_declarations(
 )
 require_declarations(
   errors, "assets/css/ledger/home.css", home_sheet,
-  ".home-ledger > .home-band--contrast:not(.home-band--hero)", ["background-color: var(--color-panel-contrast)"]
+  ".home-band:not(.home-band--hero) .ledger-section-banner::before", ["width: 4rem", "height: 3px", "background: var(--color-primary)"]
 )
 require_declarations(
   errors, "assets/css/ledger/home.css", home_sheet,
-  ".home-band:not(.home-band--hero) .ledger-section-banner::before", ["width: 100%", "height: 4px", "background: var(--color-primary)"]
+  ".home-band--contrast", ["background-color: transparent"]
 )
-unless home_sheet.include?("padding-inline: var(--home-masthead-gutter)")
-  errors << "assets/css/ledger/home.css: portfolio inner must pad with --home-masthead-gutter (PLT-AC-88)"
+if home_sheet.match?(/\.home-ledger > \.home-band--contrast/)
+  errors << "assets/css/ledger/home.css: contrast bands must stay on the canvas"
 end
-unless home_sheet.match?(/\.home-band\[data-home-kind="portfolio"\] \.home-band-inner[\s\S]{0,500}?padding-top:\s*4px/)
-  errors << "assets/css/ledger/home.css: portfolio inner must pad-top 4px so the bar meets the hero (PLT-AC-88)"
+unless home_sheet.match?(/@media \(min-width: 1024px\)[\s\S]*\.home-hero\s*\{[^}]*display:\s*grid/)
+  errors << "assets/css/ledger/home.css: desktop hero must place the photo beside the text (PLT-AC-88)"
 end
-unless home_sheet.match?(/\.home-band\[data-home-kind="portfolio"\] \.home-band-inner[\s\S]{0,500}?padding-bottom:\s*0/)
-  errors << "assets/css/ledger/home.css: portfolio inner must drop bottom pad so the column meets the hero (PLT-AC-87)"
-end
-unless home_sheet.match?(/\.home-band\[data-home-kind="portfolio"\] \.home-band-inner[\s\S]{0,500}?justify-content:\s*flex-start/)
-  errors << "assets/css/ledger/home.css: portfolio inner must top-align so bottoms can meet (PLT-AC-87)"
-end
-unless home_sheet.match?(/@media \(min-width: 1024px\)[\s\S]*\.home-project-index\s*\{[^}]*width:\s*100%/)
-  errors << "assets/css/ledger/home.css: the desktop project list must span the column (PLT-AC-88)"
+if home_sheet.match?(/\[data-home-kind="portfolio"\][\s\S]{0,180}?grid-column:\s*2/)
+  errors << "assets/css/ledger/home.css: projects must not share the hero row"
 end
 unless home_sheet.match?(/\.home-band\[data-home-kind="portfolio"\] \.ledger-section-banner[\s\S]{0,200}?padding-top:\s*var\(--space-lg\)/)
   errors << "assets/css/ledger/home.css: portfolio banner pad under hairline must match writing bands (space-lg)"
@@ -347,11 +340,8 @@ end
 if home_sheet.match?(/aspect-ratio:\s*454\s*\/\s*736/) || home_sheet.match?(/aspect-ratio:\s*637\s*\/\s*693/)
   errors << "assets/css/ledger/home.css: desktop hero must not use a fixed B3 aspect ratio (PLT-AC-87)"
 end
-unless home_sheet.match?(/\.home-band--hero[\s\S]{0,500}?align-self:\s*stretch/)
-  errors << "assets/css/ledger/home.css: desktop hero must stretch to the Projects row height (PLT-AC-87)"
-end
-unless home_sheet.match?(/\.home-band\[data-home-kind="portfolio"\][\s\S]{0,400}?align-self:\s*start/)
-  errors << "assets/css/ledger/home.css: desktop Projects must size the masthead row (PLT-AC-87)"
+unless home_sheet.match?(/@media \(min-width: 1024px\)[\s\S]*\.home-band--hero\s*\{[^}]*width:\s*100%/)
+  errors << "assets/css/ledger/home.css: desktop hero must be full width (PLT-AC-88)"
 end
 if home_sheet.match?(/--mk-h:\s*0\.42em/)
   errors << "assets/css/ledger/home.css: thin 0.42em selected mark bar must be gone (PLT-AC-105)"

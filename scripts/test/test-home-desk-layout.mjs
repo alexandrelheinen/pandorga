@@ -106,7 +106,6 @@ function buildHtml() {
     ['Signal Garden', '/projects/signal-garden/'],
     ['Paper Routes', '/projects/paper-routes/'],
     ['Full-stack Robotic Effector Trajectories for Embedded Collection', '/projects/effector/'],
-    ['Harbor Index', '/projects/harbor-index/'],
   ];
   const links = names.map(([n, href]) => linkHtml(n, href)).join('\n');
   return `<!doctype html>
@@ -221,6 +220,8 @@ async function measure(cdp, sessionId) {
         gapLeft, gapRight,
         heroBand: rect(heroBand),
         projectsBand: rect(projectsBand),
+        portrait: rect(q('.home-hero-portrait')),
+        copy: rect(q('.home-hero-copy')),
         heroImg: rect(heroImg),
         heroFs: fs(hero),
         bandFs: fs(band),
@@ -234,6 +235,7 @@ async function measure(cdp, sessionId) {
         barW: bar ? parseFloat(bar.width) : null,
         bannerW: band ? band.closest('.ledger-section-banner').getBoundingClientRect().width : null,
         articlesBg,
+        clientW: document.documentElement.clientWidth,
         vw: window.innerWidth,
       };
     })()`,
@@ -311,8 +313,8 @@ async function main() {
       if (m.specimen) {
         errors.push(`${vp.name}: icon strip or specimen is still in the fixture`);
       }
-      if (m.linkCount !== 5) {
-        errors.push(`${vp.name}: expected 5 project links, got ${m.linkCount}`);
+      if (m.linkCount !== 4) {
+        errors.push(`${vp.name}: expected 4 project links, got ${m.linkCount}`);
       }
       if (m.nameFs == null || m.bandFs == null || !(m.bandFs > m.nameFs + 1)) {
         errors.push(`${vp.name}: section title ${m.bandFs} does not outrank project names ${m.nameFs}`);
@@ -322,42 +324,35 @@ async function main() {
         errors.push(`${vp.name}: project names are not readable ${JSON.stringify(narrow)}`);
       }
       const tops = (m.nameBoxes || []).map((n) => n.y);
-      if (tops.length >= 2) {
-        const spread = Math.max(...tops) - Math.min(...tops);
-        if (spread < 12) {
-          errors.push(`${vp.name}: project names are not stacked (Δtop=${spread.toFixed(1)})`);
-        }
-      }
+      const spread = tops.length ? Math.max(...tops) - Math.min(...tops) : 0;
       if ((m.hrefs || []).some((href) => !href || href === '#')) {
         errors.push(`${vp.name}: a project link has no destination`);
       }
-      if (m.barH == null || m.barH < 3.5 || m.barH > 5) {
-        errors.push(`${vp.name}: section bar height ${m.barH} is not 4px`);
+      if (m.barH == null || m.barH < 2 || m.barH > 4) {
+        errors.push(`${vp.name}: section bar height ${m.barH} is not the short accent (3px)`);
       }
-      if (m.bannerW && m.barW && m.barW < m.bannerW * 0.9) {
-        errors.push(`${vp.name}: section bar ${m.barW.toFixed(1)} does not span the banner ${m.bannerW.toFixed(1)}`);
+      if (m.bannerW && m.barW && !(m.barW < m.bannerW * 0.5 && m.barW > 40)) {
+        errors.push(`${vp.name}: section bar ${m.barW?.toFixed?.(1)} should be a short accent, banner ${m.bannerW?.toFixed?.(1)}`);
+      }
+      if (m.projectsBand && m.heroBand && m.projectsBand.y + 2 < m.heroBand.y + m.heroBand.h) {
+        errors.push(`${vp.name}: projects do not sit below the hero`);
       }
 
       if (vp.width >= 1024) {
-        const rootFs = 17.6;
-        const wantGutter = Math.min(2 * rootFs, Math.max(1.25 * rootFs, vp.width * 0.022));
-        if (m.gapLeft == null || m.gapRight == null ||
-            Math.abs(m.gapLeft - wantGutter) > 3 ||
-            Math.abs(m.gapRight - wantGutter) > 3 ||
-            Math.abs(m.gapLeft - m.gapRight) > 2) {
-          errors.push(`${vp.name}: gaps L/R=${m.gapLeft?.toFixed?.(1)}/${m.gapRight?.toFixed?.(1)} want ~${wantGutter.toFixed(1)} equal (PLT-AC-88)`);
+        if (spread > 4) {
+          errors.push(`${vp.name}: the four project names are not one row (Δtop=${spread.toFixed(1)})`);
         }
-        if (!m.heroBand || !m.projectsBand || Math.abs(m.heroBand.h - m.projectsBand.h) > 2) {
-          errors.push(`${vp.name}: hero height ${m.heroBand?.h?.toFixed?.(1)} ≠ projects ${m.projectsBand?.h?.toFixed?.(1)} (PLT-AC-87)`);
+        if (!m.heroBand || Math.abs(m.heroBand.w - m.clientW) > 2) {
+          errors.push(`${vp.name}: hero width ${m.heroBand?.w?.toFixed?.(1)} is not the content width ${m.clientW}`);
         }
-        if (!m.heroImg || !m.heroBand ||
-            Math.abs(m.heroImg.h - m.heroBand.h) > 2 ||
-            Math.abs(m.heroImg.w - m.heroBand.w) > 2) {
-          errors.push(`${vp.name}: hero picture ${m.heroImg?.w?.toFixed?.(1)}×${m.heroImg?.h?.toFixed?.(1)} does not cover the hero ${m.heroBand?.w?.toFixed?.(1)}×${m.heroBand?.h?.toFixed?.(1)}`);
+        const beside = m.portrait && m.copy &&
+          (m.portrait.x + m.portrait.w <= m.copy.x + 12 || m.copy.x + m.copy.w <= m.portrait.x + 12);
+        if (!beside) {
+          errors.push(`${vp.name}: the photograph is not beside the hero text`);
         }
         console.log(`  ${vp.name}: list=${m.nameBoxes?.length} hero=${m.heroBand?.h?.toFixed?.(1)} projects=${m.projectsBand?.h?.toFixed?.(1)}`);
-      } else if (m.projectsBand && m.heroBand && m.projectsBand.y + 2 < m.heroBand.y + m.heroBand.h) {
-        errors.push(`${vp.name}: projects do not stack below the hero`);
+      } else if (tops.length >= 4 && spread < 12) {
+        errors.push(`${vp.name}: narrow project names collapsed onto one row (Δtop=${spread.toFixed(1)})`);
       }
     }
 

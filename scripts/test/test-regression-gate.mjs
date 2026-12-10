@@ -285,11 +285,11 @@ const ASSERT_EXPRESSION = `
       const h = parseFloat(bar.height);
       const w = parseFloat(bar.width);
       const bw = opener.getBoundingClientRect().width;
-      if (!(h >= 3.5 && h <= 5)) {
-        errors.push('Section opener height ' + h + 'px is not 4px');
+      if (!(h >= 2 && h <= 4)) {
+        errors.push('Section opener height ' + h + 'px is not the short accent');
       }
-      if (w < bw * 0.9) {
-        errors.push('Section opener width ' + w.toFixed(1) + ' does not span the banner ' + bw.toFixed(1));
+      if (!(w > 40 && w < bw * 0.5)) {
+        errors.push('Section opener width ' + w.toFixed(1) + ' is not the short accent on a ' + bw.toFixed(1) + ' banner');
       }
     }
   }
@@ -343,18 +343,9 @@ const ASSERT_EXPRESSION = `
       } catch (e) { /* ignore — count asserts skipped if index missing */ }
 
       if (totalProjects > 0 && rows.length > 0) {
-        if (window.innerWidth >= 900) {
-          const expectDesktop = (limD === 'all' || limD === 'unlimited')
-            ? totalProjects
-            : Math.min(totalProjects, parseInt(limD, 10));
-          if (rows.length !== expectDesktop) {
-            errors.push('Desktop project links (' + rows.length + ') !== expected ' + expectDesktop + ' (PLT-AC-79)');
-          }
-        } else {
-          const cap = mobileN > 0 ? mobileN : 6;
-          if (rows.length > cap) {
-            errors.push('Mobile project links (' + rows.length + ') > limit_mobile ' + cap + ' (PLT-AC-79)');
-          }
+        const expectCount = Math.min(4, totalProjects);
+        if (rows.length !== expectCount) {
+          errors.push('Home project links (' + rows.length + ') !== ' + expectCount + ' (four-up)');
         }
       }
 
@@ -402,15 +393,25 @@ const ASSERT_EXPRESSION = `
     if (hero && proj && window.innerWidth >= 1024) {
       const ledger = document.querySelector('.home-ledger');
       const lb = ledger.getBoundingClientRect();
-      const mid = lb.left + lb.width / 2;
       const pb = proj.getBoundingClientRect();
       const hb = hero.getBoundingClientRect();
-      const delta = Math.abs(pb.left - mid);
-      if (delta > 1) {
-        errors.push('Projects left (' + pb.left.toFixed(1) + ') not within 1px of content mid (' + mid.toFixed(1) + ') Δ=' + delta.toFixed(1) + ' (PLT-AC-81)');
+      if (Math.abs(hb.width - lb.width) > 2) {
+        errors.push('Hero width (' + hb.width.toFixed(1) + ') is not the full ledger (' + lb.width.toFixed(1) + ')');
       }
-      if (hb.right > mid + 1) {
-        errors.push('Hero right (' + hb.right.toFixed(1) + ') crosses content mid (' + mid.toFixed(1) + ') (PLT-AC-81)');
+      if (pb.top + 2 < hb.bottom) {
+        errors.push('Projects do not sit below the full-width hero');
+      }
+      const portrait = document.querySelector('.home-hero-portrait');
+      const copy = document.querySelector('.home-hero-copy');
+      if (portrait && copy) {
+        const pr = portrait.getBoundingClientRect();
+        const cr = copy.getBoundingClientRect();
+        if (pr.width < 40 || cr.width < 40 || pr.left <= cr.right - 8) {
+          errors.push('Hero photograph is not beside the text');
+        }
+        if (getComputedStyle(portrait).position === 'absolute') {
+          errors.push('Desktop hero portrait is still a background layer');
+        }
       }
       if (actions) {
         const ctas = [...actions.querySelectorAll(':scope > .ledger-cta, :scope > .home-hero-cta, :scope > span > .ledger-cta, :scope > span > a')];
@@ -419,14 +420,6 @@ const ASSERT_EXPRESSION = `
           errors.push('Hero CTAs wrap to ' + ctaTops.size + ' rows at desktop; expected one line (PLT-AC-82)');
         }
       }
-      const portrait = document.querySelector('.home-hero-portrait');
-      if (portrait) {
-        const pcs = getComputedStyle(portrait);
-        if (pcs.position !== 'absolute') {
-          errors.push('Hero portrait position is ' + pcs.position + ', expected absolute background (PLT-AC-82)');
-        }
-      }
-
       // PLT-AC-86 / PLT-AC-99: name fits; h1 − band h2 in [2.4, 3.0] px
       if (title && hb.width > 40) {
         const tr = title.getBoundingClientRect();
@@ -444,20 +437,10 @@ const ASSERT_EXPRESSION = `
         }
       }
 
-      // PLT-AC-87: hero height follows the Projects column; width is the column.
-      if (hb.height > 40 && pb.height > 40) {
-        const heightDelta = Math.abs(hb.height - pb.height);
-        if (heightDelta > 2) {
-          errors.push('Hero height (' + hb.height.toFixed(1) + ') ≠ Projects height (' + pb.height.toFixed(1) + ') Δ=' + heightDelta.toFixed(1) + ' (PLT-AC-87)');
-        }
-        if (Math.abs(hb.width - pb.width) > 2) {
-          errors.push('Hero width (' + hb.width.toFixed(1) + ') ≠ Projects column width (' + pb.width.toFixed(1) + ') (PLT-AC-87)');
-        }
-        if (plateImg) {
-          const fit = getComputedStyle(plateImg).objectFit;
-          if (fit !== 'cover') {
-            errors.push('Hero plate object-fit is ' + fit + ', expected cover (PLT-AC-87)');
-          }
+      if (plateImg) {
+        const fit = getComputedStyle(plateImg).objectFit;
+        if (fit !== 'cover') {
+          errors.push('Hero plate object-fit is ' + fit + ', expected cover');
         }
       }
     }
@@ -481,8 +464,8 @@ const ASSERT_EXPRESSION = `
       }
     }
 
-    // Summary must be light on the photo (PLT-AC-86)
-    if (hero && summary) {
+    // Summary must be light on the photo while the photo is the background (below 1024).
+    if (hero && summary && window.innerWidth < 1024) {
       const col = getComputedStyle(summary).color;
       const rgb = parseRgb(col);
       if (rgb) {
