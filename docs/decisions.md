@@ -3,6 +3,16 @@
 ADR-style log for constraints that diverge from or freeze choices in
 [spec.md](spec.md). Newest first.
 
+## ADR-006: Home portrait draw and title step
+
+Date: 2026-12-10  
+Status: accepted  
+Refs: `PLT-AC-98`, `PLT-AC-126`, `PLT-AC-136`, `PLT-AC-138`, [features/home-page-adjustments.md](features/home-page-adjustments.md)
+
+`PLT-AC-126` used to pin a build-time pool to `hero_portrait` or, with no pin, to the first entry, and the script kept that file. That made every visit show the same portrait. `PLT-AC-138` restores one `Math.random` draw per load when the pin is unset. The preload is the drawn file, injected by the head script, so the browser does not fetch a different static portrait. The no-fade rule in `PLT-AC-126` stands.
+
+`PLT-AC-98` fixed the hero title at the band token plus 4pt. `PLT-AC-136` adds 2pt below 768px and 4pt from 768px to both the band title and the hero title. The hero stays about 4pt above the band (`PLT-AC-99`).
+
 ## ADR-005: Detail metadata at the edge, not a page per entry
 
 Date: 2026-12-05  
