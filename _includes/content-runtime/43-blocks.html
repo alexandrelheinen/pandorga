@@ -349,18 +349,26 @@
       return label.length < 2 ? '0' + label : label;
     }
 
-    /* Home portfolio row. The name is the control: one link per project,
-       no icon rack, plate, tags, or blurb. Those stay on the projects index. */
+    /* Home project card. The name and a two-line summary. No plate, tags,
+       or extra control — the card itself is the link. */
     function renderHomeProjectLink(item, options) {
       options = options || {};
       var f = blockFields(item);
       var fm = f.fm;
       var href = options.href || '#';
       var name = fm.project || f.title || item.slug || '';
+      var preview = options.preview;
+      if (preview == null) preview = f.preview;
+      preview = String(preview || '').trim();
       var link = document.createElement('a');
       link.className = 'home-project-link';
       link.setAttribute('href', href);
-      link.innerHTML = '<span class="home-project-name">' + escapeHtml(name) + '</span>';
+      var html = '<span class="home-project-head"><span class="home-project-name">' +
+        escapeHtml(name) + '</span></span>';
+      if (preview) {
+        html += '<p class="home-project-summary">' + escapeHtml(preview) + '</p>';
+      }
+      link.innerHTML = html;
       return link;
     }
 

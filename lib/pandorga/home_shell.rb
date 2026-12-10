@@ -57,8 +57,10 @@ module Pandorga
 
       href = entry["url"].to_s.strip
       href = "#" if href.empty?
+      blurb = blurb_for(entry)
+      summary = blurb.empty? ? "" : %(<p class="home-project-summary">#{escape(blurb)}</p>)
       <<~HTML.strip
-        <a class="home-project-link home-project-link--preview" href="#{escape(href)}" tabindex="-1" aria-hidden="true"><span class="home-project-name">#{escape(title)}</span></a>
+        <a class="home-project-link home-project-link--preview" href="#{escape(href)}" tabindex="-1" aria-hidden="true"><span class="home-project-head"><span class="home-project-name">#{escape(title)}</span></span>#{summary}</a>
       HTML
     end
 

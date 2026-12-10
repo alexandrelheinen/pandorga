@@ -942,8 +942,9 @@ html[data-theme="light"] .home-hero-plate {
 
 .home-project-link {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
   gap: var(--space-sm);
   min-width: 0;
   height: 100%;
@@ -956,6 +957,14 @@ html[data-theme="light"] .home-hero-plate {
   transition: background-color var(--motion-duration-fast) var(--motion-ease-default),
     border-color var(--motion-duration-fast) var(--motion-ease-default),
     color var(--motion-duration-fast) var(--motion-ease-default);
+}
+
+.home-project-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  min-width: 0;
 }
 
 .home-project-link:hover,
@@ -984,10 +993,24 @@ html[data-theme="light"] .home-hero-plate {
   color: var(--color-primary);
 }
 
-/* Direction cue. Not a project glyph — the same job as the section's
-   "View all" chevron, drawn so the row does not depend on the icon font.
-   A character, not rotate(), so phone cards keep the only rotation. */
-.home-project-link::after {
+.home-project-summary {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--type-dek);
+  font-weight: var(--weight-body);
+  line-height: 1.45;
+  color: var(--color-on-surface-variant);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  min-height: calc(1.45em * 2);
+}
+
+/* Direction cue beside the name. A character, not rotate(), so the
+   phone draft cards keep the only rotation on the home page. */
+.home-project-head::after {
   content: "›";
   flex: 0 0 auto;
   font-family: var(--font-content-title);
@@ -996,8 +1019,8 @@ html[data-theme="light"] .home-hero-plate {
   color: var(--color-on-surface-variant);
 }
 
-.home-project-link:hover::after,
-.home-project-link:focus-visible::after {
+.home-project-link:hover .home-project-head::after,
+.home-project-link:focus-visible .home-project-head::after {
   color: var(--color-primary);
 }
 
