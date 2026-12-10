@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// PLT-AC-88 / PLT-AC-98/99 — desk one-row icon strip above specimen, hero stretched to that height.
+// PLT-AC-88 / PLT-AC-98/99 — named project list beside the hero, hero stretched to that height.
 // Fixture links live base.css + home.css; no Jekyll build required.
 
 import { spawn } from 'node:child_process';
@@ -96,25 +96,19 @@ async function waitForDevtools(port, chrome) {
   throw new Error(`Chrome DevTools did not answer on ${port}`);
 }
 
-function rowHtml(name, selected) {
-  const initial = name.charAt(0).toUpperCase();
-  const blurb = 'A short presentation blurb that should clamp beside the picture when the row is wide enough for both.';
-  return `<button type="button" class="home-project-inventory-row group${selected ? ' is-selected' : ''}" aria-pressed="${selected ? 'true' : 'false'}" aria-label="${name}" title="${name}">
-  <div class="home-project-inventory-media"><div class="ledger-poster projects-plate"><img alt="" width="1600" height="900" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=="/></div><div class="home-project-inventory-mark home-project-inventory-mark--initial">${initial}</div></div>
-  <div class="home-project-inventory-body">
-    <div class="home-project-inventory-code"><div class="ledger-meta"><span class="code-technical home-project-inventory-index">01</span><span class="ledger-meta-sep" aria-hidden="true">/</span>Label that must not show</div></div>
-    <h3 class="home-project-inventory-title card-title">${name}</h3>
-    <span class="home-project-inventory-year">2026</span>
-    <span class="home-project-inventory-tags">Robotics · Python</span>
-    <p class="home-project-inventory-excerpt">${blurb}</p>
-  </div>
-  <span class="home-project-inventory-glyph material-symbols-outlined" aria-hidden="true">recycling</span>
-</button>`;
+function linkHtml(name, href) {
+  return `<a class="home-project-link" href="${href}"><span class="home-project-name">${name}</span></a>`;
 }
 
 function buildHtml() {
-  const names = ['Fond de Terrasse', 'Guidelines', 'Full-stack Robotic Effector Trajectories', 'Coleta de Lixo Auxiliada por Visão Embarcada', 'Base Operating System for Sensors and Actuators'];
-  const rows = names.map((n, i) => rowHtml(n, i === 0)).join('\n');
+  const names = [
+    ['Field Ledger', '/projects/field-ledger/'],
+    ['Signal Garden', '/projects/signal-garden/'],
+    ['Paper Routes', '/projects/paper-routes/'],
+    ['Full-stack Robotic Effector Trajectories for Embedded Collection', '/projects/effector/'],
+    ['Harbor Index', '/projects/harbor-index/'],
+  ];
+  const links = names.map(([n, href]) => linkHtml(n, href)).join('\n');
   return `<!doctype html>
 <html lang="en" data-theme="light">
 <head>
@@ -123,15 +117,14 @@ function buildHtml() {
 <link rel="stylesheet" href="/css/base.css"/>
 <link rel="stylesheet" href="/css/ledger/home.css"/>
 <style>
-  /* Fixture shell: match live rem (~17.6px) used in desktop sim.
-     Distinct title vs label stacks so the rendered gate can assert equality. */
   :root {
     --font-title: "TitleSerifFixture", Georgia, serif;
     --font-label: "LabelCapsFixture", Arial, sans-serif;
-    --font-content-title: var(--font-title);
+    --font-content-title: "BodySansFixture", Helvetica, sans-serif;
     --font-body: "BodySansFixture", Helvetica, sans-serif;
     --type-label: 0.8125rem;
     --type-body: 1.075rem;
+    --type-card: 1.25rem;
     --type-section: 1.5rem;
     --type-section-lg: 1.75rem;
     --weight-title: 600;
@@ -142,33 +135,27 @@ function buildHtml() {
     --color-surface-high: rgba(0, 0, 0, 0.08);
     --color-on-surface-variant: #444;
     --border-gentle: rgba(0, 0, 0, 0.08);
+    --border-gentle-divider: rgba(0, 0, 0, 0.18);
+    --border-ink: rgba(0, 0, 0, 0.72);
     --space-xs: 0.25rem;
+    --space-sm: 0.5rem;
     --space-md: 1rem;
+    --space-lg: 1.25rem;
   }
   html { font-size: 17.6px; }
-  body { margin: 0; background: #f5f5f5; color: #111; }
-  /* Mirror live .theme-choice (font-body utility) for PLT-AC-88 equality gate. */
-  .theme-choice {
-    font-family: var(--font-body);
-    font-size: var(--type-body);
-    font-weight: var(--weight-body);
-    letter-spacing: 0.01em;
-    text-transform: none;
-    line-height: 1;
-  }
+  body { margin: 0; background: #fff; color: #111; }
 </style>
 </head>
 <body>
-<button type="button" class="theme-choice" id="fixture-theme-choice">Light</button>
 <main class="home-ledger">
   <section class="home-band home-band--hero">
     <div class="home-band-inner">
       <div class="home-hero">
         <div class="home-hero-portrait">
           <div class="home-hero-plate-wrap"><div class="home-hero-plate"><img alt="" width="1600" height="900" class="is-shown" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=="/></div></div>
-          <div class="home-hero-copy">
-            <h1 class="home-hero-title"><span class="home-hero-given">Alexandre</span> <span class="home-hero-family">Loeblein Heinen</span></h1>
-          </div>
+        </div>
+        <div class="home-hero-copy">
+          <h1 class="home-hero-title"><span class="home-hero-given">Ada</span> <span class="home-hero-family">Example</span></h1>
         </div>
       </div>
     </div>
@@ -180,23 +167,18 @@ function buildHtml() {
           <h2 class="section-title">Projects</h2>
         </div>
       </header>
-      <div class="home-projects-bench" style="--home-project-icon-count: 5">
-        <div class="home-projects-inventory-wrap">
-          <div class="home-project-inventory" role="region" aria-label="Explore projects">
-            ${rows}
-          </div>
+      <nav class="home-project-index" aria-label="Projects">
+        ${links}
+      </nav>
+    </div>
+  </section>
+  <section class="home-band home-band--contrast" data-home-kind="articles" id="home-articles">
+    <div class="home-band-inner">
+      <header class="ledger-section-banner">
+        <div class="ledger-section-lead">
+          <h2 class="section-title">Articles</h2>
         </div>
-        <aside class="home-project-specimen ledger-system-card">
-          <figure class="home-specimen-figure">
-            <div class="ledger-poster projects-plate">
-              <img alt="" width="1600" height="900" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=="/>
-            </div>
-            <h3 class="card-title ledger-card-title home-specimen-title">Full-stack Robotic Effector Trajectories for Embedded Collection</h3>
-          </figure>
-          <p class="ledger-card-copy font-body">A city-scale collector that plans effector trajectories from onboard vision, then publishes the path as a short operations note for the bench.</p>
-          <div class="ledger-card-foot home-specimen-foot"><span class="ledger-cta home-specimen-open">Open project</span></div>
-        </aside>
-      </div>
+      </header>
     </div>
   </section>
 </main>
@@ -215,185 +197,47 @@ async function measure(cdp, sessionId) {
         return { x: r.x, y: r.y, w: r.width, h: r.height };
       };
       const fs = (el) => el ? parseFloat(getComputedStyle(el).fontSize) : null;
-      const bench = q('.home-projects-bench');
+      const index = q('.home-project-index');
       const inner = q('.home-band[data-home-kind="portfolio"] .home-band-inner');
-      const plate = q('.home-specimen-figure > .ledger-poster, .home-specimen-figure > .projects-plate');
-      const specimen = q('.home-project-specimen');
-      const specimenCs = specimen ? getComputedStyle(specimen) : null;
       const heroBand = q('.home-band--hero');
       const projectsBand = q('.home-band[data-home-kind="portfolio"]');
       const heroImg = q('.home-hero-plate img');
-      const specimenTitle = q('.home-specimen-title');
-      const specimenCopy = q('.home-project-specimen .ledger-card-copy');
-      const specimenTitleCs = specimenTitle ? getComputedStyle(specimenTitle) : null;
-      const copyCs = specimenCopy ? getComputedStyle(specimenCopy) : null;
-      const frame = q('.home-project-inventory-row.is-selected .home-project-inventory-media');
-      const rows = qa('.home-project-inventory-row');
       const hero = q('.home-hero-title');
       const band = q('.home-band[data-home-kind="portfolio"] .section-title');
-      const body = q('.home-project-inventory-body');
-      const benchR = rect(bench);
+      const articles = q('.home-band[data-home-kind="articles"]');
+      const links = qa('.home-project-link');
+      const names = qa('.home-project-name');
+      const indexR = rect(index);
       const innerR = rect(inner);
-      const plateR = rect(plate);
-      const frameR = rect(frame);
-      const gapLeft = benchR && innerR ? benchR.x - innerR.x : null;
-      const gapRight = benchR && innerR ? (innerR.x + innerR.w) - (benchR.x + benchR.w) : null;
-      const rowHeights = rows.map((r) => r.getBoundingClientRect().height);
-      const rowTops = rows.map((r) => r.getBoundingClientRect().top);
-      const titleCs = body ? getComputedStyle(body).display : null;
-      const invTitle = q('.home-project-inventory-title');
-      const drop = q('.theme-choice');
-      const invCs = invTitle ? getComputedStyle(invTitle) : null;
-      const dropCs = drop ? getComputedStyle(drop) : null;
-      const invTitleFf = invCs ? invCs.fontFamily : null;
-      const invTitleFs = invCs ? invCs.fontSize : null;
-      const invTitleFw = invCs ? invCs.fontWeight : null;
-      const titleWhiteSpace = invCs ? invCs.whiteSpace : null;
-      const titleOverflow = invCs ? invCs.textOverflow : null;
-      const dropFf = dropCs ? dropCs.fontFamily : null;
-      const dropFs = dropCs ? dropCs.fontSize : null;
-      const dropFw = dropCs ? dropCs.fontWeight : null;
-      const bandFf = band ? getComputedStyle(band).fontFamily : null;
-      const titles = qa('.home-project-inventory-title');
-      const titleTrunc = titles.map((t) => ({
-        text: (t.textContent || '').trim(),
-        scroll: t.scrollWidth,
-        client: t.clientWidth,
-        truncated: t.scrollWidth > t.clientWidth + 1,
-      }));
-      const listWrap = q('.home-projects-inventory-wrap');
-      const listR = rect(listWrap);
-      const glyph = q('.home-project-inventory-row .home-project-inventory-glyph');
-      const code = q('.home-project-inventory-row .home-project-inventory-code');
-      const year = q('.home-project-inventory-row .home-project-inventory-year');
-      const tags = q('.home-project-inventory-row .home-project-inventory-tags');
-      const excerpt = q('.home-project-inventory-row.is-selected .home-project-inventory-excerpt');
-      const glyphCs = glyph ? getComputedStyle(glyph) : null;
-      const glyphR = glyph ? glyph.getBoundingClientRect() : null;
-      const codeCs = code ? getComputedStyle(code) : null;
-      const yearCs = year ? getComputedStyle(year) : null;
-      const tagsCs = tags ? getComputedStyle(tags) : null;
-      const excerptCs = excerpt ? getComputedStyle(excerpt) : null;
-      const excerptR = excerpt ? excerpt.getBoundingClientRect() : null;
-      const glyphOverflowCss = glyphCs ? (glyphCs.overflowX || glyphCs.overflow) : null;
-      const glyphText = glyph ? (glyph.textContent || '').trim() : '';
-      const codeLeaks = !!(code && codeCs && codeCs.display !== 'none' && codeCs.visibility !== 'hidden' && code.getBoundingClientRect().width > 0.5);
-      const iconHasMetaText = /\\d{2}\\s*\\//.test(glyphText) || glyphText.indexOf('/') !== -1;
-      const iconOverflow = codeLeaks || iconHasMetaText ||
-        (glyphOverflowCss !== 'hidden' && glyphOverflowCss !== 'clip');
-      const codeVisible = !!(code && codeCs && codeCs.display !== 'none' && codeCs.visibility !== 'hidden' && code.getBoundingClientRect().width > 0.5);
-      const yearVisible = !!(year && yearCs && yearCs.display !== 'none' && yearCs.visibility !== 'hidden' && year.getBoundingClientRect().width > 0.5);
-      const tagsVisible = !!(tags && tagsCs && tagsCs.display !== 'none' && tagsCs.visibility !== 'hidden' && tags.getBoundingClientRect().width > 0.5);
-      let excerptLines = null;
-      if (excerpt && excerptR && excerptR.height > 0 && excerptCs) {
-        const lh = parseFloat(excerptCs.lineHeight) || parseFloat(excerptCs.fontSize) || 16;
-        excerptLines = excerptR.height / lh;
-      }
-        const rowAlign = rows.map((row) => {
-          const g = row.querySelector('.home-project-inventory-glyph');
-          const t = row.querySelector('.home-project-inventory-title');
-          if (!g || !t) return null;
-          const gr = g.getBoundingClientRect();
-          const tr = t.getBoundingClientRect();
-          const gCy = gr.top + gr.height / 2;
-          const tCy = tr.top + tr.height / 2;
-          return {
-            selected: row.classList.contains('is-selected'),
-            name: (t.textContent || '').trim(),
-            glyphCy: gCy,
-            titleCy: tCy,
-            delta: Math.abs(gCy - tCy),
-          };
-        }).filter(Boolean);
-        const maxAlignDelta = rowAlign.reduce((m, r) => Math.max(m, r.delta), 0);
-        const selTitle = q('.home-project-inventory-row.is-selected .home-project-inventory-title');
-        const selTitleCs = selTitle ? getComputedStyle(selTitle) : null;
-        const selTitleBg = selTitleCs ? selTitleCs.backgroundImage : null;
-        const selRow = q('.home-project-inventory-row.is-selected');
-        const selRowCs = selRow ? getComputedStyle(selRow) : null;
-        const selRowBg = selRowCs ? selRowCs.backgroundColor : null;
-        let padTop = null;
-        let padBottom = null;
-        let padDelta = null;
-        let excerptPlateTopDelta = null;
-        if (selRow && selTitle) {
-          const rr = selRow.getBoundingClientRect();
-          const glyph = selRow.querySelector('.home-project-inventory-glyph');
-          const tr = selTitle.getBoundingClientRect();
-          const gr = glyph ? glyph.getBoundingClientRect() : tr;
-          const contentTop = Math.min(tr.top, gr.top);
-          const media = selRow.querySelector('.home-project-inventory-media');
-          const mediaCs = media ? getComputedStyle(media) : null;
-          const mediaShown = !!(media && mediaCs && mediaCs.display !== 'none' && media.getBoundingClientRect().height > 8);
-          const excerpt = selRow.querySelector('.home-project-inventory-excerpt');
-          const excerptCs = excerpt ? getComputedStyle(excerpt) : null;
-          const excerptShown = !!(excerpt && excerptCs && excerptCs.display !== 'none' && excerpt.getBoundingClientRect().height > 4);
-          let contentBottom = Math.max(tr.bottom, gr.bottom);
-          if (mediaShown) contentBottom = Math.max(contentBottom, media.getBoundingClientRect().bottom);
-          if (excerptShown) contentBottom = Math.max(contentBottom, excerpt.getBoundingClientRect().bottom);
-          padTop = contentTop - rr.top;
-          padBottom = rr.bottom - contentBottom;
-          padDelta = Math.abs(padTop - padBottom);
-          if (mediaShown && excerptShown) {
-            excerptPlateTopDelta = Math.abs(excerpt.getBoundingClientRect().top - media.getBoundingClientRect().top);
-          }
-        }
+      const gapLeft = indexR && innerR ? indexR.x - innerR.x : null;
+      const gapRight = indexR && innerR ? (innerR.x + innerR.w) - (indexR.x + indexR.w) : null;
+      const nameBoxes = names.map((el) => {
+        const r = el.getBoundingClientRect();
+        return { text: (el.textContent || '').trim(), w: r.width, h: r.height, y: r.top };
+      });
+      const bar = band ? getComputedStyle(band.parentElement.closest('.ledger-section-banner') || band, '::before') : null;
+      const articlesBg = articles ? getComputedStyle(articles).backgroundColor : null;
       return {
         gapLeft, gapRight,
-        plate: plateR,
-        plateRatio: plateR && plateR.h > 1 ? plateR.w / plateR.h : null,
-        specimen: rect(specimen),
-        specimenDisplay: specimenCs ? specimenCs.display : null,
         heroBand: rect(heroBand),
         projectsBand: rect(projectsBand),
         heroImg: rect(heroImg),
-        rowTops,
-        specimenTitleClamp: specimenTitleCs ? specimenTitleCs.webkitLineClamp : null,
-        specimenTitleWhiteSpace: specimenTitleCs ? specimenTitleCs.whiteSpace : null,
-        copyMaxHeight: copyCs ? copyCs.maxHeight : null,
-        frame: frameR,
-        plateVarH: bench ? getComputedStyle(bench).getPropertyValue('--home-specimen-plate-height').trim() : null,
-        rowHeights,
-        iconBtn: bench ? getComputedStyle(bench).getPropertyValue('--home-icon-btn-size').trim() : null,
-        bodyDisplay: titleCs,
         heroFs: fs(hero),
         bandFs: fs(band),
+        nameFs: fs(names[0]),
         deltaPx: (hero && band) ? fs(hero) - fs(band) : null,
-        invTitleFf,
-        invTitleFs,
-        invTitleFw,
-        titleWhiteSpace,
-        titleOverflow,
-        dropFf,
-        dropFs,
-        dropFw,
-        bandFf,
-        titleTrunc,
-        list: listR,
-        bench: benchR,
+        nameBoxes,
+        linkCount: links.length,
+        hrefs: links.map((a) => a.getAttribute('href')),
+        specimen: !!q('.home-project-specimen, .home-project-inventory-row'),
+        barH: bar ? parseFloat(bar.height) : null,
+        barW: bar ? parseFloat(bar.width) : null,
+        bannerW: band ? band.closest('.ledger-section-banner').getBoundingClientRect().width : null,
+        articlesBg,
         vw: window.innerWidth,
-        glyphDisplay: glyphCs ? glyphCs.display : null,
-        glyphVisible: !!(glyphR && glyphR.width > 0 && glyphCs && glyphCs.display !== 'none'),
-        iconOverflow,
-        codeVisible,
-        yearVisible,
-        tagsVisible,
-        excerptDisplay: excerptCs ? excerptCs.display : null,
-        excerptVisible: !!(excerptR && excerptR.width > 0 && excerptR.height > 0 && excerptCs && excerptCs.display !== 'none'),
-        excerptLines,
-        excerptClamp: excerptCs ? excerptCs.webkitLineClamp : null,
-        rowAlign,
-        maxAlignDelta,
-        selTitleBg,
-        selRowBg,
-        padTop,
-        padBottom,
-        padDelta,
-        excerptPlateTopDelta,
       };
     })()`,
     returnByValue: true,
-    awaitPromise: false,
   }, sessionId);
   return result.value;
 }
@@ -451,8 +295,6 @@ async function main() {
     await cdp.send('Runtime.enable', {}, sessionId);
     await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] }, sessionId);
 
-    const baselinePlateH = 12.25 * 17.6; // rem × root
-
     for (const vp of VIEWPORTS) {
       await cdp.send('Emulation.setDeviceMetricsOverride', {
         width: vp.width, height: vp.height, deviceScaleFactor: 1, mobile: vp.width < 768,
@@ -463,13 +305,40 @@ async function main() {
       const m = await measure(cdp, sessionId);
       if (!m) { errors.push(`${vp.name}: no metrics`); continue; }
 
-      // Hero +4pt at 390 and 1440 (and all desks)
       if (m.deltaPx == null || m.deltaPx < 5.0 || m.deltaPx > 5.7) {
         errors.push(`${vp.name}: hero−band Δpx=${m.deltaPx} not in [5.0, 5.7] (PLT-AC-99)`);
       }
+      if (m.specimen) {
+        errors.push(`${vp.name}: icon strip or specimen is still in the fixture`);
+      }
+      if (m.linkCount !== 5) {
+        errors.push(`${vp.name}: expected 5 project links, got ${m.linkCount}`);
+      }
+      if (m.nameFs == null || m.bandFs == null || !(m.bandFs > m.nameFs + 1)) {
+        errors.push(`${vp.name}: section title ${m.bandFs} does not outrank project names ${m.nameFs}`);
+      }
+      const narrow = (m.nameBoxes || []).filter((n) => !n.text || n.w < 80 || n.h < 8);
+      if (narrow.length) {
+        errors.push(`${vp.name}: project names are not readable ${JSON.stringify(narrow)}`);
+      }
+      const tops = (m.nameBoxes || []).map((n) => n.y);
+      if (tops.length >= 2) {
+        const spread = Math.max(...tops) - Math.min(...tops);
+        if (spread < 12) {
+          errors.push(`${vp.name}: project names are not stacked (Δtop=${spread.toFixed(1)})`);
+        }
+      }
+      if ((m.hrefs || []).some((href) => !href || href === '#')) {
+        errors.push(`${vp.name}: a project link has no destination`);
+      }
+      if (m.barH == null || m.barH < 3.5 || m.barH > 5) {
+        errors.push(`${vp.name}: section bar height ${m.barH} is not 4px`);
+      }
+      if (m.bannerW && m.barW && m.barW < m.bannerW * 0.9) {
+        errors.push(`${vp.name}: section bar ${m.barW.toFixed(1)} does not span the banner ${m.bannerW.toFixed(1)}`);
+      }
 
       if (vp.width >= 1024) {
-        // Equal L/R inset = --home-masthead-gutter (clamp 1.25rem..2rem).
         const rootFs = 17.6;
         const wantGutter = Math.min(2 * rootFs, Math.max(1.25 * rootFs, vp.width * 0.022));
         if (m.gapLeft == null || m.gapRight == null ||
@@ -477,32 +346,6 @@ async function main() {
             Math.abs(m.gapRight - wantGutter) > 3 ||
             Math.abs(m.gapLeft - m.gapRight) > 2) {
           errors.push(`${vp.name}: gaps L/R=${m.gapLeft?.toFixed?.(1)}/${m.gapRight?.toFixed?.(1)} want ~${wantGutter.toFixed(1)} equal (PLT-AC-88)`);
-        }
-        if (m.bodyDisplay !== 'none') {
-          errors.push(`${vp.name}: inventory body display=${m.bodyDisplay} want none (one-row strip)`);
-        }
-        if (!m.specimen || m.specimenDisplay === 'none' || m.specimen.h < 40) {
-          errors.push(`${vp.name}: specimen card is not shown`);
-        }
-        if (!m.list || !m.specimen || m.list.y + m.list.h > m.specimen.y + 1) {
-          errors.push(`${vp.name}: icon buttons are not above the specimen`);
-        }
-        if (!m.rowTops || m.rowTops.length < 2) {
-          errors.push(`${vp.name}: expected a row of project buttons`);
-        } else {
-          const spread = Math.max(...m.rowTops) - Math.min(...m.rowTops);
-          if (spread > 2) {
-            errors.push(`${vp.name}: icon buttons are not on one row (Δtop=${spread.toFixed(1)})`);
-          }
-        }
-        if (m.specimen && m.bench && m.specimen.w < m.bench.w * 0.9) {
-          errors.push(`${vp.name}: specimen width ${m.specimen.w.toFixed(1)} does not span the bench ${m.bench.w.toFixed(1)}`);
-        }
-        if (m.plate && m.specimen && m.plate.w < m.specimen.w * 0.7) {
-          errors.push(`${vp.name}: plate width ${m.plate.w.toFixed(1)} does not extend across the specimen ${m.specimen.w.toFixed(1)}`);
-        }
-        if (m.plateRatio == null || Math.abs(m.plateRatio - (16 / 9)) / (16 / 9) > 0.03) {
-          errors.push(`${vp.name}: specimen plate ratio ${m.plateRatio} not 16:9`);
         }
         if (!m.heroBand || !m.projectsBand || Math.abs(m.heroBand.h - m.projectsBand.h) > 2) {
           errors.push(`${vp.name}: hero height ${m.heroBand?.h?.toFixed?.(1)} ≠ projects ${m.projectsBand?.h?.toFixed?.(1)} (PLT-AC-87)`);
@@ -512,40 +355,9 @@ async function main() {
             Math.abs(m.heroImg.w - m.heroBand.w) > 2) {
           errors.push(`${vp.name}: hero picture ${m.heroImg?.w?.toFixed?.(1)}×${m.heroImg?.h?.toFixed?.(1)} does not cover the hero ${m.heroBand?.w?.toFixed?.(1)}×${m.heroBand?.h?.toFixed?.(1)}`);
         }
-        if (m.frame && m.frame.w > 8) {
-          errors.push(`${vp.name}: inventory row opened its own picture`);
-        }
-        if (m.specimenTitleClamp !== '2') {
-          errors.push(`${vp.name}: specimen title clamp=${m.specimenTitleClamp} want 2`);
-        }
-        if (m.specimenTitleWhiteSpace === 'nowrap') {
-          errors.push(`${vp.name}: specimen title still nowrap`);
-        }
-        if (!m.copyMaxHeight || m.copyMaxHeight === 'none' || m.copyMaxHeight === '0px') {
-          errors.push(`${vp.name}: specimen copy has no two-line cap (${m.copyMaxHeight})`);
-        }
-        if (!m.glyphVisible) {
-          errors.push(`${vp.name}: project icon glyph is not visible (PLT-AC-88)`);
-        }
-        if (m.codeVisible) {
-          errors.push(`${vp.name}: folio/meta code is still visible (PLT-AC-88)`);
-        }
-        if (m.yearVisible) {
-          errors.push(`${vp.name}: year is visible on the icon button (PLT-AC-88)`);
-        }
-        if (m.tagsVisible) {
-          errors.push(`${vp.name}: tags are visible on the icon button (PLT-AC-88)`);
-        }
-        console.log(
-          `  ${vp.name}: bench=${m.bench?.w?.toFixed?.(1)} specimen=${m.specimen?.w?.toFixed?.(1)}×${m.specimen?.h?.toFixed?.(1)} ` +
-          `plate=${m.plate?.w?.toFixed?.(1)}×${m.plate?.h?.toFixed?.(1)} hero=${m.heroBand?.h?.toFixed?.(1)} img=${m.heroImg?.h?.toFixed?.(1)}`
-        );
-      } else {
-        // Mobile: body stays hidden (icon strip), plate not +25% desk rule
-        if (m.bodyDisplay && m.bodyDisplay !== 'none') {
-          // On very narrow the stacked layout may still hide body — OK if none
-          errors.push(`${vp.name}: expected inventory body display none on phone, got ${m.bodyDisplay}`);
-        }
+        console.log(`  ${vp.name}: list=${m.nameBoxes?.length} hero=${m.heroBand?.h?.toFixed?.(1)} projects=${m.projectsBand?.h?.toFixed?.(1)}`);
+      } else if (m.projectsBand && m.heroBand && m.projectsBand.y + 2 < m.heroBand.y + m.heroBand.h) {
+        errors.push(`${vp.name}: projects do not stack below the hero`);
       }
     }
 
@@ -561,7 +373,7 @@ async function main() {
     console.error('FAIL test-home-desk-layout:\n' + errors.map((e) => ' - ' + e).join('\n'));
     process.exit(1);
   }
-  console.log('PASS test-home-desk-layout (PLT-AC-88/98/99 one-row strip)');
+  console.log('PASS test-home-desk-layout (PLT-AC-88/98/99 named project list)');
 }
 
 main().catch((err) => {

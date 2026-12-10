@@ -53,17 +53,12 @@
     <div id="{{ _slot_id }}-featured" data-home-featured-slot data-tag-base="{{ _path }}"></div>
     {%- endif -%}
     {%- if band.kind == 'portfolio' -%}
-    <div
+    <nav
       id="{{ _slot_id }}"
-      class="home-projects-bench"
+      class="home-project-index"
       data-home-list
-      data-tag-base="{{ _path }}"
-    >
-      <div class="home-projects-inventory-wrap">
-        <div class="home-project-inventory" data-home-inventory role="region" aria-label="Explore projects"></div>
-      </div>
-      <div class="home-project-specimen-slot" data-home-specimen>{% pandorga_specimen_preview %}</div>
-    </div>
+      aria-label="Projects"
+    >{% pandorga_specimen_preview %}</nav>
     {%- else -%}
     <div
       id="{{ _slot_id }}"

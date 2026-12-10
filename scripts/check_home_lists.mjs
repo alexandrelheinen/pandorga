@@ -25,7 +25,7 @@ const chromePath = flag('--chrome');
 const pageUrl = flag('--url');
 
 const COUNTS = `({
-  projects: document.querySelectorAll('#home-projects .home-project-inventory-row').length,
+  projects: document.querySelectorAll('#home-projects .home-project-link').length,
   articles: document.querySelectorAll('#home-articles .home-featured, #home-articles .ledger-card').length,
   posts: document.querySelectorAll('#home-blog .home-draft-card').length,
   projectsText: (document.querySelector('#home-projects') || {}).innerText || '',

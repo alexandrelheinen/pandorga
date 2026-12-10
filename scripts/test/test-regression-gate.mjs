@@ -246,216 +246,50 @@ const ASSERT_EXPRESSION = `
     }
   }
 
-  // 5. Desktop home projects inventory logo-button stack (PLT-AC-74)
-  // 6. CR-21b/c/d/e/f/g + CR-22 masthead/photo-bg/centered crops (PLT-AC-75…85)
+  // Home projects: named links, not an icon strip (PLT-AC-88).
   {
-    const bench = document.querySelector('.home-projects-bench');
-    const rows = document.querySelectorAll('.home-project-inventory-row');
-    const rootFs = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-    // Mobile / shared: calc(1.375rem + 2pt). Desktop (>=900): +6pt (CR-21g / PLT-AC-80).
-    const expectedGlyphMobile = 1.375 * rootFs + 2 * (96 / 72);
-    const expectedGlyphDesktop = 1.375 * rootFs + 6 * (96 / 72);
-
-    if (rows.length > 0) {
-      const first = rows[0];
-      const glyph = first.querySelector('.home-project-inventory-glyph');
-      if (glyph) {
-        const gfs = parseFloat(getComputedStyle(glyph).fontSize);
-        const gr = glyph.getBoundingClientRect();
-        const rowH = first.getBoundingClientRect().height;
-        const isInitial = glyph.classList.contains('home-project-inventory-glyph--initial');
-        let expectFs = window.innerWidth >= 900 && !isInitial ? expectedGlyphDesktop : expectedGlyphMobile;
-        if (isInitial) {
-          const rawCard = getComputedStyle(document.documentElement).getPropertyValue('--type-card').trim();
-          expectFs = parseFloat(rawCard) || expectedGlyphMobile;
-          if (rawCard.endsWith('rem')) expectFs = expectFs * rootFs;
+    const section = document.querySelector('#home-projects, .home-band[data-home-kind="portfolio"]');
+    if (section && section.getAttribute('data-home-kind') === 'portfolio') {
+      if (section.querySelector('.home-project-inventory-row, .home-project-specimen, .home-projects-bench')) {
+        errors.push('Home projects still renders the icon strip or specimen (PLT-AC-88)');
+      }
+      const names = section.querySelectorAll('.home-project-name');
+      names.forEach(function (name, idx) {
+        const text = (name.textContent || '').trim();
+        const r = name.getBoundingClientRect();
+        if (!text) {
+          errors.push('Project link ' + idx + ' has no name (PLT-AC-88)');
+        } else if (r.width > 0 && (r.width < 48 || r.height < 8)) {
+          errors.push('Project name "' + text + '" is not readable (' + r.width.toFixed(1) + '×' + r.height.toFixed(1) + ') (PLT-AC-88)');
         }
-        const tol = window.innerWidth >= 900 && !isInitial ? 1.0 : 1.5;
-        if (Math.abs(gfs - expectFs) > tol) {
-          errors.push('Inventory glyph font-size (' + gfs.toFixed(2) + 'px) not within ' + tol.toFixed(1) + 'px of expected ' + expectFs.toFixed(2) + 'px (PLT-AC-75/76/80)');
-        }
-        if (!isInitial && window.innerWidth >= 900 && gfs < 22) {
-          errors.push('Desktop inventory icon glyph too small (' + gfs.toFixed(2) + 'px); Material Symbols inherit must not win (PLT-AC-75)');
-        }
-        if (window.innerWidth >= 900 && window.innerWidth < 1024 && !isInitial && gr.height + 1.5 < 0.70 * rowH) {
-          errors.push('Desktop glyph height (' + gr.height.toFixed(2) + 'px) < 70% of button (' + rowH.toFixed(2) + 'px) (PLT-AC-76)');
+      });
+      const title = section.querySelector('.ledger-section-banner .section-title');
+      const firstName = section.querySelector('.home-project-name');
+      if (title && firstName && firstName.getBoundingClientRect().width > 8) {
+        const h2 = parseFloat(getComputedStyle(title).fontSize);
+        const item = parseFloat(getComputedStyle(firstName).fontSize);
+        if (!(h2 > item + 1)) {
+          errors.push('Section title (' + h2.toFixed(1) + 'px) does not outrank project names (' + item.toFixed(1) + 'px) (PLT-AC-65)');
         }
       }
-      const rcs = getComputedStyle(first);
-      if (window.innerWidth < 1024) {
-        if (Math.abs(parseFloat(rcs.borderTopWidth) - 1) > 0.5 || rcs.borderTopStyle !== 'solid') {
-          errors.push('Inventory row border is ' + rcs.borderTopWidth + ' ' + rcs.borderTopStyle + ', expected 1px solid (PLT-AC-75)');
+      section.querySelectorAll('.home-project-link:not(.home-project-link--preview)').forEach(function (link, idx) {
+        const href = link.getAttribute('href') || '';
+        if (!href || href === '#') {
+          errors.push('Project link ' + idx + ' has no destination (PLT-AC-88)');
         }
-      }
-      if (window.innerWidth >= 1024) {
-        document.querySelectorAll('.home-project-inventory-row').forEach(function (row, idx) {
-          const glyph = row.querySelector('.home-project-inventory-glyph');
-          if (!glyph || getComputedStyle(glyph).display === 'none' || glyph.getBoundingClientRect().width < 1) {
-            errors.push('Project button ' + idx + ' missing visible icon glyph (PLT-AC-88)');
-          }
-        });
-      }
+      });
     }
-
-    if (window.innerWidth >= 1024 && bench && rows.length > 0) {
-      const specimen = document.querySelector('.home-project-specimen');
-      const inventory = document.querySelector('.home-project-inventory');
-      if (!specimen || getComputedStyle(specimen).display === 'none') {
-        errors.push('Specimen card is hidden on the desktop one-row strip (PLT-AC-88)');
-      } else if (inventory) {
-        const inv = inventory.getBoundingClientRect();
-        const sp = specimen.getBoundingClientRect();
-        const benchR = bench.getBoundingClientRect();
-        if (inv.height > 8 && sp.height > 8 && inv.bottom > sp.top + 1) {
-          errors.push('Project buttons are not above the specimen (PLT-AC-88)');
-        }
-        if (sp.width > 8 && sp.width < benchR.width * 0.9) {
-          errors.push('Specimen width (' + sp.width.toFixed(1) + ') does not span the bench (' + benchR.width.toFixed(1) + ') (PLT-AC-88)');
-        }
-        const plate = specimen.querySelector('.home-specimen-figure > .ledger-poster, .home-specimen-figure > .projects-plate');
-        if (plate) {
-          const pr = plate.getBoundingClientRect();
-          if (pr.width > 8 && pr.height > 8) {
-            const ratio = pr.width / pr.height;
-            if (Math.abs(ratio - (16 / 9)) / (16 / 9) > 0.03) {
-              errors.push('Desktop specimen plate ratio ' + ratio.toFixed(3) + ' not 16:9 (PLT-AC-88)');
-            }
-            if (pr.width < sp.width * 0.7) {
-              errors.push('Desktop specimen plate does not extend across the card (PLT-AC-88)');
-            }
-          }
-        }
+    const opener = document.querySelector('.home-band:not(.home-band--hero) .ledger-section-banner');
+    if (opener && opener.getBoundingClientRect().width > 40) {
+      const bar = getComputedStyle(opener, '::before');
+      const h = parseFloat(bar.height);
+      const w = parseFloat(bar.width);
+      const bw = opener.getBoundingClientRect().width;
+      if (!(h >= 3.5 && h <= 5)) {
+        errors.push('Section opener height ' + h + 'px is not 4px');
       }
-    } else if (window.innerWidth >= 900 && bench) {
-      const rawSize = getComputedStyle(bench).getPropertyValue('--home-icon-btn-size').trim();
-      let iconSizePx = parseFloat(rawSize);
-      if (rawSize.endsWith('rem')) {
-        iconSizePx = iconSizePx * rootFs;
-      }
-
-      if (rows.length > 0) {
-        let firstRowWidth = null;
-        rows.forEach((row, idx) => {
-          const rect = row.getBoundingClientRect();
-          if (idx === 0) firstRowWidth = rect.width;
-
-          if (Math.abs(rect.width - iconSizePx) > 1.5) {
-            errors.push('Row ' + idx + ' width (' + rect.width.toFixed(2) + 'px) not within 1.5px of icon size (' + iconSizePx + 'px)');
-          }
-          if (Math.abs(rect.height - iconSizePx) > 1.5) {
-            errors.push('Row ' + idx + ' height (' + rect.height.toFixed(2) + 'px) not within 1.5px of icon size (' + iconSizePx + 'px)');
-          }
-          if (rect.width > iconSizePx + 8) {
-            errors.push('Row ' + idx + ' width (' + rect.width.toFixed(2) + 'px) exceeds icon size + 8 (' + (iconSizePx + 8) + 'px)');
-          }
-        });
-
-        const inventory = document.querySelector('.home-project-inventory');
-        if (inventory && firstRowWidth !== null) {
-          const invWidth = inventory.getBoundingClientRect().width;
-          if (invWidth > firstRowWidth + 12) {
-            errors.push('.home-project-inventory width (' + invWidth.toFixed(2) + 'px) > first row width + 12 (' + (firstRowWidth + 12).toFixed(2) + 'px)');
-          }
-        }
-      }
-
-      const specimen = document.querySelector('.home-project-specimen');
-      if (specimen) {
-        const sw = specimen.getBoundingClientRect().width;
-        if (sw > 460) {
-          errors.push('Specimen width (' + sw.toFixed(2) + 'px) exceeds ~plate+padding cap (~460) (PLT-AC-78)');
-        }
-        const plate = specimen.querySelector('.home-specimen-figure > .ledger-poster, .home-specimen-figure > .projects-plate');
-        if (plate) {
-          const pr = plate.getBoundingClientRect();
-          const ph = pr.height;
-          const pw = pr.width;
-          // CR-21e: +25% vs 2.2.6 → ~215.6×383.3 (12.25rem), 16:9
-          if (ph < 200 || ph > 230) {
-            errors.push('Specimen plate height (' + ph.toFixed(2) + 'px) not in 200–230px band (~215.6 target) (PLT-AC-78)');
-          }
-          const expectW = ph * 16 / 9;
-          if (Math.abs(pw - expectW) > 12 && Math.abs(pw - 383.3) > 12) {
-            errors.push('Specimen plate width (' + pw.toFixed(2) + 'px) not ~16:9 of height (expect ~' + expectW.toFixed(1) + ') (PLT-AC-78)');
-          }
-        }
-
-        // CR-21g / PLT-AC-80: specimen card meta, copy, chips, CTAs revert to base token size; title keeps -2pt
-        {
-          const pt = 2 * (96 / 72);
-          const parseToken = (raw) => {
-            raw = (raw || '').trim();
-            let v = parseFloat(raw);
-            if (!isFinite(v)) return null;
-            if (raw.endsWith('rem')) v *= rootFs;
-            return v;
-          };
-          const checks = [
-            { sel: '.home-specimen-strip .ledger-meta', token: '--type-label-lg', name: 'meta', minusPt: false },
-            { sel: '.home-project-specimen .home-specimen-title, .home-project-specimen .ledger-card-title', token: '--type-card-lg', name: 'title', minusPt: true },
-            { sel: '.home-project-specimen .ledger-card-copy', token: '--type-body', name: 'copy', minusPt: false },
-            { sel: '.home-specimen-foot .ledger-cta, .home-project-specimen .home-specimen-open', token: '--type-cta', name: 'foot', minusPt: false }
-          ];
-          const root = document.documentElement;
-          checks.forEach((c) => {
-            const el = document.querySelector(c.sel);
-            if (!el) return;
-            const base = parseToken(getComputedStyle(root).getPropertyValue(c.token));
-            if (base == null) return;
-            const expect = c.minusPt ? base - pt : base;
-            const got = parseFloat(getComputedStyle(el).fontSize);
-            if (Math.abs(got - expect) > 1.5) {
-              errors.push('Specimen ' + c.name + ' font-size (' + got.toFixed(2) + 'px) not within 1.5px of ' + (c.minusPt ? 'token−2pt' : 'token base') + ' (' + expect.toFixed(2) + 'px) (PLT-AC-80)');
-            }
-          });
-        }
-
-        // CR-21d: column flush to card; wrap/inventory width == button width
-        const wrap = document.querySelector('.home-projects-inventory-wrap');
-        const inv = document.querySelector('.home-project-inventory');
-        const firstRow = document.querySelector('.home-project-inventory-row');
-        if (wrap && firstRow) {
-          const wR = wrap.getBoundingClientRect();
-          const rR = firstRow.getBoundingClientRect();
-          if (Math.abs(wR.right - rR.right) > 2.5) {
-            errors.push('Inventory row right (' + rR.right.toFixed(2) + ') not aligned to wrap right (' + wR.right.toFixed(2) + ') (PLT-AC-76)');
-          }
-          if (wR.width - rR.width > 0.5) {
-            errors.push('Inventory column width (' + wR.width.toFixed(2) + ') > button width (' + rR.width.toFixed(2) + ') by >0.5px (PLT-AC-77)');
-          }
-          if (inv) {
-            const iW = inv.getBoundingClientRect().width;
-            if (iW - rR.width > 0.5) {
-              errors.push('Inventory box width (' + iW.toFixed(2) + ') > button width (' + rR.width.toFixed(2) + ') by >0.5px (PLT-AC-77)');
-            }
-          }
-          const gap = specimen.getBoundingClientRect().left - wR.right;
-          if (gap > 16.5 || gap < -0.5) {
-            errors.push('Column-to-card gap (' + gap.toFixed(2) + 'px) not in 0–16px (PLT-AC-77)');
-          }
-        }
-      }
-    }
-  }
-
-  // CR-21d: Explore projects label not visible at any width; aria-label on group
-  {
-    const label = document.querySelector('.home-projects-inventory-label');
-    if (label) {
-      const cs = getComputedStyle(label);
-      const r = label.getBoundingClientRect();
-      const hidden = cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0'
-        || (r.width <= 1 && r.height <= 1) || cs.clip === 'rect(0px, 0px, 0px, 0px)'
-        || (cs.position === 'absolute' && r.width <= 1);
-      if (!hidden) {
-        errors.push('Explore projects label still visible (' + r.width.toFixed(1) + 'x' + r.height.toFixed(1) + ') (PLT-AC-77)');
-      }
-    }
-    const inv = document.querySelector('.home-project-inventory');
-    if (inv) {
-      const aria = (inv.getAttribute('aria-label') || '').trim().toLowerCase();
-      if (aria !== 'explore projects') {
-        errors.push('Inventory aria-label is "' + (inv.getAttribute('aria-label') || '') + '", expected "Explore projects" (PLT-AC-77)');
+      if (w < bw * 0.9) {
+        errors.push('Section opener width ' + w.toFixed(1) + ' does not span the banner ' + bw.toFixed(1));
       }
     }
   }
@@ -493,7 +327,7 @@ const ASSERT_EXPRESSION = `
         errors.push('data-home-limit-desktop is "' + limD + '", expected all|unlimited|positive int (PLT-AC-79)');
       }
 
-      const rows = section.querySelectorAll('.home-project-inventory-row');
+      const rows = section.querySelectorAll('.home-project-link:not(.home-project-link--preview)');
       let totalProjects = 0;
       try {
         const xhr = new XMLHttpRequest();
@@ -514,34 +348,27 @@ const ASSERT_EXPRESSION = `
             ? totalProjects
             : Math.min(totalProjects, parseInt(limD, 10));
           if (rows.length !== expectDesktop) {
-            errors.push('Desktop inventory rows (' + rows.length + ') !== expected ' + expectDesktop + ' (PLT-AC-79)');
+            errors.push('Desktop project links (' + rows.length + ') !== expected ' + expectDesktop + ' (PLT-AC-79)');
           }
         } else {
           const cap = mobileN > 0 ? mobileN : 6;
           if (rows.length > cap) {
-            errors.push('Mobile inventory rows (' + rows.length + ') > limit_mobile ' + cap + ' (PLT-AC-79)');
+            errors.push('Mobile project links (' + rows.length + ') > limit_mobile ' + cap + ' (PLT-AC-79)');
           }
         }
       }
 
       if (window.innerWidth >= 900) {
         const note = section.querySelector('.home-section-note');
-        const wrap = section.querySelector('.home-projects-inventory-wrap');
-        const specimen = section.querySelector('.home-project-specimen')
-          || section.querySelector('[data-home-specimen] > *')
-          || section.querySelector('[data-home-specimen]');
-        if (note && wrap && specimen) {
+        const list = section.querySelector('.home-project-index');
+        if (note && list) {
           const nR = note.getBoundingClientRect();
-          const wR = wrap.getBoundingClientRect();
-          const sR = specimen.getBoundingClientRect();
-          if (nR.width > 8 && sR.width > 8) {
-            const blockRight = Math.max(wR.right, sR.right);
-            if (nR.right > blockRight + 1) {
-              errors.push(
-                'Home projects subtitle right (' + nR.right.toFixed(1) +
-                ') past projects block right (' + blockRight.toFixed(1) + ') (PLT-AC-79)'
-              );
-            }
+          const lR = list.getBoundingClientRect();
+          if (nR.width > 8 && lR.width > 8 && nR.right > lR.right + 1) {
+            errors.push(
+              'Home projects subtitle right (' + nR.right.toFixed(1) +
+              ') past projects list right (' + lR.right.toFixed(1) + ') (PLT-AC-79)'
+            );
           }
         }
       }
