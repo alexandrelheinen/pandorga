@@ -6,12 +6,12 @@ Prerequisite: 2.3.16 shipped.
 
 ## Intent
 
-1. The home hero name (`h1.home-hero-title`) must **always** read slightly larger than home band titles (`h2.section-title` in `.home-band .ledger-section-banner`). Size the name from the **same type tokens** as those band titles (`--type-section` / `--type-section-lg`), plus a fixed **+4pt** (~5.33px), never from photo/`cqi`/`vw` clamps. The relationship holds at every width.
+1. The home hero name (`h1.home-hero-title`) must **always** read slightly larger than home band titles (`h2.section-title` in `.home-band .ledger-section-banner`). Size the name from the **same type tokens** as those band titles (`--type-section` / `--type-section-lg`), plus a fixed step, never from photo/`cqi`/`vw` clamps. The relationship holds at every width. `PLT-AC-136` raised both sizes and kept the step at about 4pt.
 2. Soft photo overlay with **independent** controls: `strength` darkens the photo area (face/figure stay readable); `pool` sets the absolute text-band alpha. Worst-case title and summary contrast stays **≥ 7:1** (aim ~8–10:1) for every pool photo at 390 and 1440, light and dark. No pure-black pixels from the overlay behind title/summary. Overlay stays soft and edgeless; no panel behind copy.
 
 ## Acceptance criteria (EARS)
 
-- `PLT-AC-98` Below 768px, `.home-hero-title` uses `font-size: calc(var(--type-section) + 4pt)`; from 768px it uses `calc(var(--type-section-lg) + 4pt)`, matching the home band `.section-title` token step (`test-home-hero-scale`).
+- `PLT-AC-98` Superseded for the exact offsets by `PLT-AC-136`. The hero title still tracks the band title token plus a fixed step, and still does not size from `cqi` or `vw`. The previous step was `+ 4pt` on `--type-section` below 768px and on `--type-section-lg` from 768px (`test-home-hero-scale`).
 - `PLT-AC-99` At viewports 360, 390, 768, 1024, 1280, 1440, and 1920, computed `font-size(h1) − font-size(h2)` is in **[5.0, 5.7] px** (~4pt) (`test-home-hero-scale` structure; `test-home-desk-layout` rendered at 390/1440).
 - `PLT-AC-100` Soft edgeless overlay; `.home-hero-copy` stays `background: transparent`; live worst-case title/summary contrast for every pool photo at 390/1440 light+dark stays ≥ 7:1 (`test-home-hero-scale`; live verify).
 - `PLT-AC-101` When `pandorga.home.hero_overlay.strength` (or `vignette`) is set, the built home page emits that value as `--home-hero-vignette` on `:root` (`test-home-hero-overlay-strength`).
