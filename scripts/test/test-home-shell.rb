@@ -48,7 +48,9 @@ fail!("generator does not read local projects") unless plugin.include?('"collect
 fail!("specimen tag is not registered") unless plugin.include?("pandorga_specimen_preview")
 
 preload = ROOT.join("_includes/theme/critical-preload.html").read
-fail!("known pool is not preloaded") unless preload.scan('rel="preload" as="image"').length == 1
+fail!("known pool is not preloaded") unless preload.include?('link.rel = "preload"') && preload.include?("link.href = chosen.src")
+fail!("a static portrait preload is still in the head") if preload.include?('rel="preload" as="image"')
+fail!("build still pins the first pool entry") if preload.include?("home_hero_pool | first")
 fail!("every pool entry is preloaded") if preload.include?("{%- for _hero in site.data.home_hero_pool -%}\n<link")
 fail!("preload is not gated on the pool") unless preload.include?("home_hero_pool")
 fail!("inline pool is not read") unless preload.include?("__pandorgaHeroPool")
@@ -58,7 +60,7 @@ choice = Pandorga::HomeShell.choose_portrait(
   "b.jpg"
 )
 fail!("pin did not win") unless choice["src"] == "/b.jpg"
-fail!("first entry is not the default") unless Pandorga::HomeShell.choose_portrait([{ "src" => "/a.jpg" }, { "src" => "/b.jpg" }], "")["src"] == "/a.jpg"
+fail!("unpinned pool bakes a portrait") unless Pandorga::HomeShell.choose_portrait([{ "src" => "/a.jpg" }, { "src" => "/b.jpg" }], "").nil?
 summary = Pandorga::HomeShell.summary_html("One line.\n\nTwo & three.")
 fail!("summary did not keep both paragraphs") unless summary == "<p>One line.</p><p>Two &amp; three.</p>"
 contacts = Pandorga::HomeShell.hero_contacts_html([{ "name" => "GitHub", "href" => "https://example.test", "icon" => "code" }])

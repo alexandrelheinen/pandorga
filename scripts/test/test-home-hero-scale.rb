@@ -6,22 +6,23 @@
 errors = []
 home = File.read(File.expand_path("../../assets/css/ledger/home.css", __dir__))
 
-unless home.include?("font-size: calc(var(--type-section) + 4pt)")
-  errors << "home.css: base .home-hero-title must be calc(var(--type-section) + 4pt) (PLT-AC-98)"
+hero = home[/\.home-hero-title \{.*?(?=\.home-hero-summary)/m]
+unless hero&.include?("font-size: calc(var(--type-section) + 6pt)")
+  errors << "home.css: base .home-hero-title must be calc(var(--type-section) + 6pt) (PLT-AC-136)"
 end
-unless home.include?("font-size: calc(var(--type-section-lg) + 4pt)")
-  errors << "home.css: ≥768 .home-hero-title must be calc(var(--type-section-lg) + 4pt) (PLT-AC-98)"
+unless hero&.include?("font-size: calc(var(--type-section-lg) + 8pt)")
+  errors << "home.css: ≥768 .home-hero-title must be calc(var(--type-section-lg) + 8pt) (PLT-AC-136)"
 end
 if home.match?(/\.home-hero-title[^{]*\{[^}]*100cqi/) || home.include?("1.85rem, 2.6vw") || home.include?("1.9rem, 7vw")
   errors << "home.css: .home-hero-title must not size from cqi/vw (PLT-AC-98)"
 end
 
-# Band titles still on the same tokens the hero tracks.
-unless home.include?(".home-band .ledger-section-banner .section-title") && home.include?("font-size: var(--type-section)")
-  errors << "home.css: band .section-title must keep --type-section (PLT-AC-98)"
+# Band titles take the same step the hero does (PLT-AC-136).
+unless home.match?(/\.home-band \.ledger-section-banner \.section-title \{[^}]*font-size:\s*calc\(var\(--type-section\) \+ 2pt\)/m)
+  errors << "home.css: band .section-title must be type-section + 2pt (PLT-AC-136)"
 end
-unless home.include?("font-size: var(--type-section-lg)")
-  errors << "home.css: band .section-title ≥768 must keep --type-section-lg (PLT-AC-98)"
+unless home.match?(/\.home-band \.ledger-section-banner \.section-title \{[^}]*font-size:\s*calc\(var\(--type-section-lg\) \+ 4pt\)/m)
+  errors << "home.css: band .section-title ≥768 must be type-section-lg + 4pt (PLT-AC-136)"
 end
 
 # Overlay still soft/edgeless, no panel on copy; lighter stops than 2.3.7 (0.92 / 0.88).
