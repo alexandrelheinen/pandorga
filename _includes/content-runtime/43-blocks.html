@@ -349,8 +349,9 @@
       return label.length < 2 ? '0' + label : label;
     }
 
-    /* Home project card. The name and a two-line summary. No plate, tags,
-       or extra control — the card itself is the link. */
+    /* Home project card. The name and a two-line summary. The card is
+       the link. From 1024px a thumbnail sits at the top when the entry
+       has one (PLT-AC-134). */
     function renderHomeProjectLink(item, options) {
       options = options || {};
       var f = blockFields(item);
@@ -368,7 +369,15 @@
       if (preview) {
         html += '<p class="home-project-summary">' + escapeHtml(preview) + '</p>';
       }
-      link.innerHTML = html;
+      var thumb = String(fm.thumbnail || '').trim();
+      var media = '';
+      if (thumb) {
+        media = renderPosterMedia(buildUrl(thumb), name, {
+          srcset: String(fm.thumbnail_srcset || '').trim(),
+          sizes: '(min-width: 1024px) 22vw, 1px'
+        });
+      }
+      link.innerHTML = media + html;
       return link;
     }
 

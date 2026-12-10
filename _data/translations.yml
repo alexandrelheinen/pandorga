@@ -1,3 +1,8 @@
+read:
+  enus: "Read"
+  ptbr: "Ler"
+  frfr: "Lire"
+  eses: "Leer"
 updated:
   enus: "Updated"
   ptbr: "Atualizado"
