@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Desktop home project cards show each entry's thumbnail in a 16:9 frame. The frame is grayscale (`90%`, `60%` on hover) and zooms the way the draft cards do. Below 1024px the cards stay text.
+- Home band titles and the hero title are 2pt larger below 768px and 4pt larger from 768px, so the hero stays one step above the bands.
+- The Projects band uses the same header gap, note measure, and vertical padding as Articles and Rascunhos.
+- An unpinned hero portrait is drawn from the pool on every load. The head preloads that drawing, and a configured `hero_portrait` still wins.
+- Home card actions follow the band locale (`Read`, `Ler`, `Lire`, `Leer`).
+
 ## 2.5.5
 
 - On a wide screen the hero is full width: the text sits beside the

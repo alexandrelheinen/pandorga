@@ -70,7 +70,8 @@ end
 unless home_css.match?(/\.home-project-link > \.ledger-poster img[\s\S]{0,500}?var\(--motion-duration-slow\)/)
   fail!("project thumbnail zoom does not use --motion-duration-slow")
 end
-unless home_css.match?(/prefers-reduced-motion:\s*reduce[\s\S]*?\.home-project-link > \.ledger-poster img[\s\S]{0,240}?transition:\s*none/)
+reduced = home_css.scan(/@media \(prefers-reduced-motion:\s*reduce\)\s*\{(?:[^{}]|\{[^{}]*\})*\}/m)
+unless reduced.any? { |block| block.include?(".home-project-link > .ledger-poster img") && block.match?(/transition:\s*none/) }
   fail!("reduced motion still animates the project thumbnail")
 end
 

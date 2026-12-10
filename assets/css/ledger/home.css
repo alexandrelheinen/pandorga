@@ -151,12 +151,13 @@
   min-height: calc(var(--type-body) * 1.35);
 }
 
-/* PLT-AC-98: hero name tracks home band titles (+4pt), not photo/cqi width.
-   Band `.section-title` uses --type-section, then --type-section-lg from 768px. */
+/* PLT-AC-136: hero name stays one step above the band titles.
+   Below 768px the band is type-section + 2pt and the hero is + 6pt.
+   From 768px the band is type-section-lg + 4pt and the hero is + 8pt. */
 .home-hero-title {
   font-family: var(--font-title);
   font-weight: 400;
-  font-size: calc(var(--type-section) + 4pt);
+  font-size: calc(var(--type-section) + 6pt);
   line-height: 1.05;
   letter-spacing: -0.02em;
   color: var(--color-on-surface);
@@ -198,8 +199,8 @@
 
 @media (min-width: 768px) {
   .home-hero-title {
-    /* Same token step as .home-band .ledger-section-banner .section-title */
-    font-size: calc(var(--type-section-lg) + 4pt);
+    /* Same step above .home-band .ledger-section-banner .section-title */
+    font-size: calc(var(--type-section-lg) + 8pt);
     white-space: nowrap;
   }
 }
@@ -417,7 +418,7 @@ html[data-theme="light"] .home-hero-plate {
   grid-column: 1;
   grid-row: 2;
   margin: 0;
-  font-size: var(--type-section);
+  font-size: calc(var(--type-section) + 2pt);
   letter-spacing: -0.02em;
   line-height: 1.05;
 }
@@ -446,7 +447,7 @@ html[data-theme="light"] .home-hero-plate {
 
 @media (min-width: 768px) {
   .home-band .ledger-section-banner .section-title {
-    font-size: var(--type-section-lg);
+    font-size: calc(var(--type-section-lg) + 4pt);
   }
 
   .home-band .home-section-note {
@@ -917,9 +918,9 @@ html[data-theme="light"] .home-hero-plate {
 }
 
 /* ── Projects: four named cards ──
-   Two by two below 1024px, four across from there. The name is the
-   whole card. No icon rack, plate, tags, or blurb.
-   PLT-AC-88: from 1024px the Projects band is four named links under the hero. */
+   Two by two below 1024px, four across from there. The card is the
+   link. From 1024px a thumbnail, when the entry has one, sits in a
+   16:9 frame at the top (PLT-AC-134). No icon rack and no specimen card. */
 .home-project-index {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1027,6 +1028,69 @@ html[data-theme="light"] .home-hero-plate {
 @media (max-width: 767px) {
   .home-project-link {
     padding-block: 0.85rem;
+  }
+}
+
+/* PLT-AC-134 / PLT-AC-135. The frame is the listing thumbnail. Below
+   1024px the card stays text. Grayscale is a custom property so a site
+   can retune it without a new stylesheet. */
+:root {
+  --home-project-thumb-grayscale: 90%;
+  --home-project-thumb-grayscale-hover: 60%;
+}
+
+@media (max-width: 1023px) {
+  .home-project-link > .ledger-poster {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .home-project-link:has(> .ledger-poster) {
+    padding: 0;
+    gap: 0;
+  }
+
+  .home-project-link > .ledger-poster {
+    display: block;
+    aspect-ratio: 16 / 9;
+    width: 100%;
+    margin: 0;
+    overflow: hidden;
+  }
+
+  .home-project-link:has(> .ledger-poster) .home-project-head {
+    margin: var(--space-md) var(--space-md) 0;
+  }
+
+  .home-project-link:has(> .ledger-poster) .home-project-summary {
+    margin: var(--space-sm) var(--space-md) var(--space-md);
+  }
+
+  .home-project-link > .ledger-poster img,
+  .home-project-link > .ledger-poster video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    filter: grayscale(var(--home-project-thumb-grayscale, 90%));
+    transition: transform var(--motion-duration-slow) var(--motion-ease-default),
+      filter var(--motion-duration-slow) var(--motion-ease-default);
+  }
+
+  .home-project-link:hover > .ledger-poster img,
+  .home-project-link:focus-visible > .ledger-poster img,
+  .home-project-link:hover > .ledger-poster video,
+  .home-project-link:focus-visible > .ledger-poster video {
+    filter: grayscale(var(--home-project-thumb-grayscale-hover, 60%));
+    transform: scale(1.04);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-project-link > .ledger-poster img,
+  .home-project-link > .ledger-poster video {
+    transition: none;
   }
 }
 
@@ -1716,7 +1780,7 @@ html[data-theme="light"] .home-featured .ledger-poster {
     background: transparent;
   }
 
-  /* PLT-AC-98: stack inherits token+4pt; keep photo ink/shadow */
+  /* PLT-AC-136: stack inherits the hero size; keep photo ink/shadow */
   .home-ledger .home-hero-title,
   .home-hero-title {
     line-height: 1.08;
@@ -1855,7 +1919,6 @@ html[data-theme="light"] .home-featured .ledger-poster {
   .home-band[data-home-kind="portfolio"] {
     width: 100%;
     margin: 0;
-    padding-block: var(--space-2xl);
     height: auto;
     align-self: auto;
   }
@@ -1875,7 +1938,6 @@ html[data-theme="light"] .home-featured .ledger-poster {
   #home-projects .ledger-section-banner {
     padding-top: var(--space-lg);
     padding-bottom: var(--space-sm);
-    margin-bottom: 0;
     width: 100%;
     max-width: 100%;
   }
@@ -2017,10 +2079,8 @@ html[data-theme="light"] .home-featured .ledger-poster {
   }
 
   /* PLT-AC-88: from 1024px the Projects band is four named links under the hero.
-     PLT-AC-104/105/106 described the retired contents rows. */
-  .home-band[data-home-kind="portfolio"] .home-section-note {
-    max-width: 100%;
-  }
+     PLT-AC-104/105/106 described the retired contents rows.
+     PLT-AC-137: the note keeps the shared reading measure. */
 
   .home-project-index {
     width: 100%;

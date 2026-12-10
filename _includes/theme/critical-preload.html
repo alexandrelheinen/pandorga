@@ -2,26 +2,12 @@
   Start the JSON fetches the first paint depends on, before the stylesheets
   and the content runtime. loadJson and listPaths reuse window.__pandorgaPreload.
 
-  Hero images that are known at build time are preloaded here, before the
-  parser-blocking script, so the preload scanner starts them before the
-  JSON fan-out occupies the content host (PLT-AC-126).
+  When the hero pool is known at build time, the script below draws one
+  entry (the pin, or Math.random) and preloads that file only (PLT-AC-138).
 {%- endcomment -%}
 {%- if page.layout == "home" and site.data.home_hero_pool -%}
-{%- assign _hero_preload = site.data.home_hero_pool | first -%}
-{%- assign _hero_prefer = site.pandorga.home.hero_portrait | default: "" | downcase -%}
-{%- if _hero_prefer != blank -%}
-{%- for _hero in site.data.home_hero_pool -%}
-{%- assign _hero_src = _hero.src | downcase -%}
-{%- if _hero_src contains _hero_prefer -%}
-{%- assign _hero_preload = _hero -%}
-{%- break -%}
-{%- endif -%}
-{%- endfor -%}
-{%- endif -%}
-<link rel="preload" as="image" href="{{ _hero_preload.src }}"{% if _hero_preload.srcset %} imagesrcset="{{ _hero_preload.srcset }}"{% endif %}{% if _hero_preload.sizes %} imagesizes="{{ _hero_preload.sizes }}"{% endif %} fetchpriority="high" />
 <script>
   window.__pandorgaHeroPool = {{ site.data.home_hero_pool | jsonify }};
-  window.__pandorgaHeroPortrait = {{ _hero_preload | jsonify }};
 </script>
 {%- endif -%}
 {%- case page.layout -%}
@@ -128,6 +114,20 @@
   {%- if page.layout == "home" -%}
   var prefer = {{ site.pandorga.home.hero_portrait | default: "" | jsonify }};
   var portraitPath = "pages/home/portraits.json";
+  if ((!window.__pandorgaHeroPortrait || !window.__pandorgaHeroPortrait.src) && window.__pandorgaHeroPool && window.__pandorgaHeroPool.length) {
+    var chosen = choosePortrait(window.__pandorgaHeroPool, prefer);
+    if (chosen && chosen.src) {
+      window.__pandorgaHeroPortrait = chosen;
+      var link = document.createElement("link");
+      link.rel = "preload";
+      link.as = "image";
+      link.href = chosen.src;
+      if (chosen.srcset) link.setAttribute("imagesrcset", chosen.srcset);
+      if (chosen.sizes) link.setAttribute("imagesizes", chosen.sizes);
+      link.setAttribute("fetchpriority", "high");
+      document.head.appendChild(link);
+    }
+  }
   if (window.__pandorgaHeroPortrait && window.__pandorgaHeroPortrait.src) {
     applyPortrait(window.__pandorgaHeroPortrait);
   } else if (window.__pandorgaHeroPool && window.__pandorgaHeroPool.length) {

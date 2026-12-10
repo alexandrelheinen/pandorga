@@ -107,19 +107,18 @@ module Pandorga
       CGI.escapeHTML(text.to_s)
     end
 
-    # The portrait the document preloads is the one the page shows.
-    # A pin wins; otherwise the first pool entry. JS must not roll a
-    # different file after that (PLT-AC-126).
+    # The portrait baked into the document. A pin that matches a pool
+    # src wins. With no pin, or a pin that misses, the head script draws
+    # on each load (PLT-AC-138), so this returns nil and the img stays
+    # without a src until that draw.
     def choose_portrait(pool, prefer)
       list = Array(pool).select { |entry| entry.is_a?(Hash) && !entry["src"].to_s.empty? }
       return nil if list.empty?
 
       needle = prefer.to_s.strip.downcase
-      unless needle.empty?
-        found = list.find { |entry| entry["src"].to_s.downcase.include?(needle) }
-        return found if found
-      end
-      list.first
+      return nil if needle.empty?
+
+      list.find { |entry| entry["src"].to_s.downcase.include?(needle) }
     end
 
     def summary_html(markdown)

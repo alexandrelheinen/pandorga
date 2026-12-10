@@ -35,6 +35,19 @@ layout: shell
   }
 </style>
 {%- endif -%}
+{%- assign _project_thumbs = site.pandorga.home.project_thumbnails -%}
+{%- if _project_thumbs -%}
+<style>
+  :root {
+    {%- if _project_thumbs.grayscale -%}
+    --home-project-thumb-grayscale: {{ _project_thumbs.grayscale }};
+    {%- endif -%}
+    {%- if _project_thumbs.grayscale_hover -%}
+    --home-project-thumb-grayscale-hover: {{ _project_thumbs.grayscale_hover }};
+    {%- endif -%}
+  }
+</style>
+{%- endif -%}
 
   <section class="home-band home-band--hero">
     <div class="home-hero-art home-hero-pandorga" aria-hidden="true">
@@ -182,6 +195,17 @@ layout: shell
       });
     }
 
+    function homeReadLabel(locale) {
+      var raw = String(locale || '').trim().toLowerCase().replace(/_/g, '-');
+      var primary = raw.split('-')[0];
+      var code = primary === 'pt' ? 'ptbr'
+        : primary === 'fr' ? 'frfr'
+        : primary === 'es' ? 'eses'
+        : 'enus';
+      var label = runtime.translate ? runtime.translate('read', code) : '';
+      return label || 'Read';
+    }
+
     function renderFeatured(entry, tagHref, locale) {
       var href = entry.url || runtime.articleUrl(entry.slug);
       var wrap = document.createElement('article');
@@ -190,7 +214,7 @@ layout: shell
       var summary = runtime.listingPreview(asItem(entry));
       var meta = runtime.renderMetaStrip([runtime.formatDate(entry.date, locale || 'en')]);
       var chips = runtime.renderTagChips(entry.tags, { hrefFor: tagHref });
-      var cta = runtime.renderCtaLink(href, 'Read', { className: 'home-featured-cta' });
+      var cta = runtime.renderCtaLink(href, homeReadLabel(locale), { className: 'home-featured-cta' });
       wrap.innerHTML = [
         '<div class="home-featured-lead">',
         '<div class="home-featured-rail">',
@@ -247,7 +271,7 @@ layout: shell
         runtime.escapeHtml(entry.title || entry.slug), '</a></h3>',
         preview ? '<p class="ledger-card-copy font-body">' +
           runtime.escapeHtml(preview) + '</p>' : '',
-        '<div class="ledger-card-foot">', runtime.renderCtaLink(href, 'Read'), '</div>',
+        '<div class="ledger-card-foot">', runtime.renderCtaLink(href, homeReadLabel(locale)), '</div>',
         '</div>'
       ].join('');
       return card;
@@ -333,7 +357,7 @@ layout: shell
         return runtime.renderArchiveCard(asItem(entry), {
           href: entry.url || runtime.articleUrl(entry.slug),
           locale: locale,
-          ctaLabel: 'Read',
+          ctaLabel: homeReadLabel(locale),
           tagHref: articleTagHref,
           tagsInFoot: true,
           metaParts: [runtime.formatDate(entry.date, locale)]
