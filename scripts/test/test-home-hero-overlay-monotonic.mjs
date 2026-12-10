@@ -443,9 +443,15 @@ async function main() {
   } finally {
     chrome.kill('SIGKILL');
     httpServer.close();
-    await delay(100);
-    await rm(profile, { recursive: true, force: true });
-    await rm(work, { recursive: true, force: true });
+    await delay(200);
+    // Chrome can still hold the profile for a moment after SIGKILL. A
+    // leftover temp directory must not fail a gate whose measurements passed.
+    await rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }).catch((error) => {
+      console.warn(`WARN: could not remove ${profile}: ${error.message}`);
+    });
+    await rm(work, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 }).catch((error) => {
+      console.warn(`WARN: could not remove ${work}: ${error.message}`);
+    });
   }
 
   if (errors.length) {
