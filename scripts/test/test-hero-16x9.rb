@@ -187,9 +187,9 @@ end
 # ── 51.4 From 1024px — photo as background (CR-22 / PLT-AC-82) ─────────────
 
 item(4) do
-  expect_decl(".home-hero", "display", "flex", media: DESKTOP)
-  expect_decl(".home-hero-portrait", "position", "absolute", media: DESKTOP)
-  expect_decl(".home-hero-portrait", "aspect-ratio", "auto", media: DESKTOP)
+  expect_decl(".home-hero", "display", "grid", media: DESKTOP)
+  expect_decl(".home-hero-portrait", "position", "relative", media: DESKTOP)
+  expect_decl(".home-hero-portrait", "aspect-ratio", "16 / 9", media: DESKTOP)
   [".home-hero-plate-wrap", ".home-hero-plate"].each do |sel|
     expect_decl(sel, "position", "absolute", media: DESKTOP)
     expect_decl(sel, "inset", "0", media: DESKTOP)

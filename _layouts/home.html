@@ -282,31 +282,10 @@ layout: shell
         entries = entries.sort(function (a, b) {
           return Number(a.sort_order || 0) - Number(b.sort_order || 0);
         });
-        /* limit_mobile (default 6) below 900px; limit_desktop (default all)
-           from there. Legacy home.limit is not the home list length. */
-        function parsePortfolioLimit(raw, fallback) {
-          if (raw == null || raw === '') return fallback;
-          var s = String(raw).trim().toLowerCase();
-          if (s === 'all' || s === 'unlimited' || s === 'inf' || s === 'infinity') {
-            return Infinity;
-          }
-          var n = parseInt(s, 10);
-          return (n > 0) ? n : fallback;
-        }
-        var limitMobile = parsePortfolioLimit(
-          section.getAttribute('data-home-limit-mobile'), 6
-        );
-        var limitDesktop = parsePortfolioLimit(
-          section.getAttribute('data-home-limit-desktop'), Infinity
-        );
-        var desktopMq = window.matchMedia('(min-width: 900px)');
-        function slicePortfolio(source) {
-          var take = desktopMq.matches ? limitDesktop : limitMobile;
-          if (!isFinite(take)) return source.slice();
-          return source.slice(0, take);
-        }
+        /* Four names, on a phone and on a desk. The rest stay on the
+           projects page behind View all. */
         function paintPortfolio() {
-          var portfolio = slicePortfolio(entries);
+          var portfolio = entries.slice(0, 4);
           if (!portfolio.length) {
             runtime.Listing.showErrorState(list, 'Projects could not be loaded right now.');
             return;
@@ -322,11 +301,6 @@ layout: shell
         }
         await afterPaint();
         paintPortfolio();
-        if (typeof desktopMq.addEventListener === 'function') {
-          desktopMq.addEventListener('change', function () { paintPortfolio(); });
-        } else if (typeof desktopMq.addListener === 'function') {
-          desktopMq.addListener(function () { paintPortfolio(); });
-        }
         return;
       }
 

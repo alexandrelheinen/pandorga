@@ -451,10 +451,12 @@ end
 item(10) do
   h = "ledger/home.css"
   expect(h, ".home-project-link", {
-    background: "transparent",
+    background: "var(--color-surface-card)",
     "display" => "flex",
-    "border-bottom" => "1px solid var(--border-gentle-divider)"
+    "border" => "1px solid var(--border-ink)",
+    "border-top" => "2px solid var(--color-primary)"
   })
+  expect_top_after_border(h, ".home-project-link")
   no_contrast_surface(h, /home-project/)
   p = "ledger/projects.css"
   expect(p, ".projects-page .projects-lead", {

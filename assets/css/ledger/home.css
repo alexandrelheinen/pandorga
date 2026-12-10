@@ -29,20 +29,7 @@
   background-image: none;
 }
 
-/* Alternating bands sit on the panel step so a new section is a new plate.
-   The exact .home-band--contrast rule stays transparent for the canvas check;
-   this child wins in the cascade. The hero is never a contrast band. */
-.home-ledger > .home-band--contrast:not(.home-band--hero) {
-  background-color: var(--color-panel-contrast);
-}
-
 .home-band:last-child {
-  border-bottom: 0;
-}
-
-/* The next band's accent bar is the seam. A second hairline under it
-   read as a double rule and made the opening easy to miss. */
-.home-band:not(.home-band--hero) {
   border-bottom: 0;
 }
 
@@ -52,19 +39,9 @@
   padding-inline: var(--gutter-mobile);
 }
 
-/* Writing and reference bands breathe more than the masthead column, so the
-   accent bar reads as the start of a section rather than a rule inside one. */
-.home-band:not(.home-band--hero):not([data-home-kind="portfolio"]) {
-  padding-block: calc(var(--space-2xl) + 0.85rem);
-}
-
 @media (min-width: 768px) {
   .home-band {
     padding-block: var(--space-3xl);
-  }
-
-  .home-band:not(.home-band--hero):not([data-home-kind="portfolio"]) {
-    padding-block: calc(var(--space-3xl) + 0.65rem);
   }
 
   .home-band-inner {
@@ -369,23 +346,20 @@ html[data-theme="light"] .home-hero-plate {
    at the end of this file (PLT-AC-81…85 / docs/features/home-hero-b3.md). */
 
 /* ── Section banners ──
-   Each home band opens on a full-width accent bar and an ink rule under the
-   title row. The bar uses the band accent (--color-primary via page-accent).
-   The banner stays a 2-column grid so the lead's children join the template.
-   Section titles keep the display serif at --type-section / --type-section-lg;
-   item titles stay on the content face at --type-card. */
+   The previous plate edge: a hairline, a short accent bar, and a tick.
+   The bar and the tick use --color-primary, which page-accent rebinds per
+   band, so Projects, Articles, and Rascunhos each open in their own hue.
+   The title stays the display serif, a step above item titles. */
 .home-band:not(.home-band--hero) .ledger-section-banner {
   display: grid;
   grid-template-columns: auto auto 1fr;
   column-gap: var(--space-md);
   row-gap: var(--space-xs);
   align-items: baseline;
-  padding-top: calc(var(--space-lg) + 0.85rem);
-  padding-bottom: var(--space-md);
-  margin-bottom: var(--space-lg);
-  border-top: 0;
-  border-bottom: 1px solid var(--border-ink);
-  box-shadow: none;
+  padding-top: var(--space-lg);
+  padding-bottom: var(--space-sm);
+  border-top: 1px solid var(--border-gentle);
+  box-shadow: 0 4px 0 -3px var(--border-gentle-faint);
   position: relative;
 }
 
@@ -393,14 +367,20 @@ html[data-theme="light"] .home-hero-plate {
   content: "";
   position: absolute;
   left: 0;
-  top: 0;
-  width: 100%;
-  height: 4px;
+  top: -2px;
+  width: 4rem;
+  height: 3px;
   background: var(--color-primary);
 }
 
 .home-band:not(.home-band--hero) .ledger-section-banner::after {
-  content: none;
+  content: "";
+  position: absolute;
+  left: 4.35rem;
+  top: -4px;
+  width: 1px;
+  height: 7px;
+  background: color-mix(in srgb, var(--color-primary) 55%, var(--color-outline));
 }
 
 /* Portfolio keeps the atelier plate edge (primary/blue bar + tick). The
@@ -936,19 +916,24 @@ html[data-theme="light"] .home-hero-plate {
   }
 }
 
-/* ── Projects: a named index ──
-   One link per project. The name is the control. No icon rack, plate,
-   tags, or blurb — those stay on the projects index. The column still
-   sets the masthead row; the hero plate stretches to it (PLT-AC-87).
-   PLT-AC-88: from 1024px the Projects column is a named link list. */
+/* ── Projects: four named cards ──
+   Two by two below 1024px, four across from there. The name is the
+   whole card. No icon rack, plate, tags, or blurb.
+   PLT-AC-88: from 1024px the Projects band is four named links under the hero. */
 .home-project-index {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-md);
   width: 100%;
   min-width: 0;
   margin: 0;
   padding: 0;
+}
+
+@media (min-width: 1024px) {
+  .home-project-index {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 .home-project-index:empty {
@@ -957,23 +942,20 @@ html[data-theme="light"] .home-hero-plate {
 
 .home-project-link {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-sm);
-  width: 100%;
   min-width: 0;
-  padding: 0.72rem 0.15rem;
-  background: transparent;
-  border: 0;
-  border-bottom: 1px solid var(--border-gentle-divider);
+  height: 100%;
+  padding: var(--space-md);
+  background: var(--color-surface-card);
+  border: 1px solid var(--border-ink);
+  border-top: 2px solid var(--color-primary);
   color: var(--color-on-surface);
   text-decoration: none;
   transition: background-color var(--motion-duration-fast) var(--motion-ease-default),
+    border-color var(--motion-duration-fast) var(--motion-ease-default),
     color var(--motion-duration-fast) var(--motion-ease-default);
-}
-
-.home-project-index > .home-project-link:last-child {
-  border-bottom: 0;
 }
 
 .home-project-link:hover,
@@ -1806,40 +1788,28 @@ html[data-theme="light"] .home-featured .ledger-poster {
 
 }
 
-/* ── Desktop masthead (>= 1024): 50/50 hero | projects ── */
+/* ── Desktop hero (>= 1024): full width, photo beside the text ──
+   Projects is the next band, four names across. The photograph is a
+   covered plate in the second column; the copy stays on the canvas. */
 @media (min-width: 1024px) {
   .home-ledger {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    column-gap: 0;
-    /* Projects content sizes the row; the hero plate stretches to match. */
-    align-items: stretch;
-    /* B3 masthead content width (not rem — rem is fluid on this site) */
-    width: min(1337.625px, calc(100% - 2 * var(--gutter, 2rem)));
-    max-width: 1337.625px;
-    margin-inline: auto;
-    padding-block: 1.25rem 1.75rem;
-    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
   }
 
   .home-band--hero {
-    grid-column: 1;
-    grid-row: 1;
-    justify-self: stretch;
-    align-self: stretch;
     position: relative;
     width: 100%;
-    max-width: 100%;
+    max-width: none;
     margin: 0;
-    padding: 0;
+    padding-block: var(--space-2xl);
     border-bottom: 0;
-    background: #050505;
-    border-radius: 3px;
-    overflow: hidden;
-    /* Width = column; height follows the Projects band (PLT-AC-87).
-       Absolute inner fill so in-flow copy cannot inflate the row —
-       the plate covers the stretched grid area. */
-    aspect-ratio: auto;
+    background: transparent;
+    border-radius: 0;
+    overflow: visible;
     height: auto;
     min-height: 0;
   }
@@ -1850,91 +1820,63 @@ html[data-theme="light"] .home-featured .ledger-poster {
   }
 
   .home-band--hero .home-band-inner {
-    position: absolute;
-    inset: 0;
-    max-width: none;
+    position: relative;
+    inset: auto;
+    max-width: 80rem;
     width: 100%;
-    height: 100%;
-    margin: 0;
-    padding: 0;
+    height: auto;
+    margin-inline: auto;
+    padding-inline: var(--gutter);
   }
 
   .home-band[data-home-kind="portfolio"] {
-    grid-column: 2;
-    grid-row: 1;
-    justify-self: stretch;
-    align-self: start;
     width: 100%;
     margin: 0;
-    padding-block: 0;
-    padding-inline: 0;
-    border-bottom: 0;
-    /* Content height drives the masthead row (hero stretches to match). */
+    padding-block: var(--space-2xl);
     height: auto;
-    min-height: 0;
+    align-self: auto;
   }
 
   .home-band[data-home-kind="portfolio"] .home-band-inner {
-    max-width: none;
+    max-width: 80rem;
     width: 100%;
-    height: 100%;
-    margin: 0;
-    /* Side gutter only. Top pad is 4px so the plate-edge tick's top
-       meets the hero photo top (PLT-AC-87 bottoms still meet). */
-    padding-top: 4px;
+    height: auto;
+    margin-inline: auto;
+    padding-top: 0;
     padding-bottom: 0;
-    padding-inline: var(--home-masthead-gutter);
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: flex-start;
-    gap: var(--space-xs);
-    min-height: 0;
-    box-sizing: border-box;
+    padding-inline: var(--gutter);
+    display: block;
   }
 
-  /* Pad under the hairline matches Articles/Rascunhos (`--space-lg`). */
   .home-band[data-home-kind="portfolio"] .ledger-section-banner,
   #home-projects .ledger-section-banner {
     padding-top: var(--space-lg);
-    padding-bottom: 0;
+    padding-bottom: var(--space-sm);
     margin-bottom: 0;
-  }
-
-  .home-band[data-home-kind="portfolio"] .home-project-index {
-    margin-top: 0;
-    flex: 0 0 auto;
-    min-height: 0;
     width: 100%;
-  }
-
-  .home-band:not(.home-band--hero):not([data-home-kind="portfolio"]) {
-    grid-column: 1 / -1;
+    max-width: 100%;
   }
 
   .home-hero {
-    display: flex;
-    flex-direction: column;
-    position: absolute;
-    inset: 0;
-    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-xl);
+    position: relative;
+    inset: auto;
     width: 100%;
-    height: 100%;
+    height: auto;
     min-height: 0;
-    gap: 0;
-    align-items: stretch;
-    justify-content: flex-end;
+    align-items: center;
   }
 
   .home-hero-portrait {
-    position: absolute;
-    inset: 0;
-    flex: none;
+    position: relative;
+    inset: auto;
     width: 100%;
-    height: 100%;
+    height: auto;
     min-height: 0;
-    max-width: none;
-    aspect-ratio: auto;
+    aspect-ratio: 16 / 9;
+    align-self: center;
     z-index: 0;
     overflow: hidden;
     pointer-events: none;
@@ -1972,62 +1914,58 @@ html[data-theme="light"] .home-featured .ledger-poster {
 
   .home-hero-copy {
     position: relative;
-    z-index: 3;
-    flex: 0 0 auto;
+    z-index: 1;
     display: flex;
     flex-direction: column;
-    justify-content: flex-end;
+    justify-content: center;
     gap: 0.85rem;
     width: 100%;
     max-width: 100%;
     min-width: 0;
-    padding: 1.75rem 1.35rem calc(1.85rem + 2.25px) 1.45rem;
+    padding: 0;
     box-sizing: border-box;
     background: transparent;
   }
 
-  /* PLT-AC-98: desk uses type-section-lg + 4pt (set ≥768); keep photo ink */
   .home-ledger .home-hero-title,
   .home-hero-title {
     white-space: nowrap;
     line-height: 1.08;
     max-width: 100%;
     overflow: hidden;
-    color: #ffffff;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75), 0 0 18px rgba(0, 0, 0, 0.45), 0 0 40px rgba(0, 0, 0, 0.25);
+    color: var(--color-on-surface);
+    text-shadow: none;
     margin-bottom: 1rem;
   }
 
   .home-hero-given {
-    color: #ffffff;
+    color: var(--color-on-surface);
   }
 
   .home-hero-family {
-    color: #c8e4f5;
-    --mark-ink: #7eb8d8;
-    --mark-a: 42%;
-    --mark-b: 32%;
-    --mark-c: 14%;
-    --mark-1: 42%;
-    --mark-2: 32%;
-    --mark-3: 14%;
+    color: var(--color-primary);
     --mk-h: 1.02em;
     padding-inline: 0.14em;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+    text-shadow: none;
   }
 
   .home-hero .home-hero-summary,
-  .home-hero .home-hero-summary p,
-  .home-hero .home-hero-tagline {
-    color: #ffffff;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75), 0 0 18px rgba(0, 0, 0, 0.45), 0 0 40px rgba(0, 0, 0, 0.25);
+  .home-hero .home-hero-summary p {
+    color: var(--color-legend);
+    text-shadow: none;
     max-width: 100%;
     font-size: clamp(0.95rem, 1.15vw, 1.05rem);
     line-height: 1.45;
   }
 
+  .home-hero .home-hero-tagline {
+    color: var(--color-on-surface);
+    text-shadow: none;
+    max-width: 100%;
+  }
+
   .home-hero-tagline::after {
-    border-top-color: color-mix(in srgb, #fff 35%, transparent);
+    border-top-color: color-mix(in srgb, var(--color-outline) 45%, transparent);
   }
 
   .home-hero-actions {
@@ -2052,55 +1990,18 @@ html[data-theme="light"] .home-featured .ledger-poster {
     flex: 0 1 auto;
     white-space: nowrap;
     min-width: 0;
-    --mark-ink: #ffffff;
-    --mark-1: var(--mark-strong-a);
-    --mark-2: var(--mark-strong-b);
-    --mark-3: var(--mark-strong-c);
-    color: #ffffff;
-    border-color: transparent;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
-  }
-
-  .home-hero-actions .ledger-cta--emphasis-alt {
-    --mark-ink: #c8e4f5;
-  }
-
-  .home-hero-actions .ledger-cta span,
-  .home-hero-actions .home-hero-cta span,
-  .home-hero-actions .material-symbols-outlined {
-    color: inherit;
-  }
-
-  .home-hero-actions .ledger-cta--emphasis:hover,
-  .home-hero-actions .ledger-cta--emphasis-alt:hover {
-    color: #111;
     text-shadow: none;
-    background: rgba(255, 255, 255, 0.92);
   }
 
-  /* PLT-AC-88: from 1024px the Projects column is a named link list.
-     The hero plate stretches to this column's height (PLT-AC-87).
+  /* PLT-AC-88: from 1024px the Projects band is four named links under the hero.
      PLT-AC-104/105/106 described the retired contents rows. */
-  .home-band[data-home-kind="portfolio"] {
-    --home-projects-block-width: 100%;
-  }
-
   .home-band[data-home-kind="portfolio"] .home-section-note {
     max-width: 100%;
-    align-self: stretch;
-  }
-
-  .home-band[data-home-kind="portfolio"] .ledger-section-banner,
-  #home-projects .ledger-section-banner {
-    width: 100%;
-    max-width: 100%;
-    align-self: stretch;
-    margin-inline: 0;
   }
 
   .home-project-index {
     width: 100%;
     margin-inline: 0;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
-

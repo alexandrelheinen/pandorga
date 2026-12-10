@@ -2,10 +2,12 @@
 
 ## Unreleased
 
-- The home projects column is a list of project names. Each name links to
-  that project. The icon strip and the specimen card are gone.
-- Home sections open on a full accent bar, and contrast bands sit on the
-  panel step, so a new section is visible on desktop and on a phone.
+- On a wide screen the hero is full width: the text sits beside the
+  photograph, and Projects is the band under it.
+- Home projects are four named cards, two by two on a phone and four
+  across on a desk. View all still opens the projects page.
+- Home bands share one canvas. Each section opens on the short accent
+  bar in that section's own color.
 
 ## 2.5.4
 

@@ -18,18 +18,18 @@ def fail!(msg)
   true
 end
 
-# PLT-AC-88 — Named project links in the column from 1024px. The hero plate stretches.
-unless HOME.include?("PLT-AC-88: from 1024px the Projects column is a named link list")
-  failed = 1 if fail!("PLT-AC-88: home.css must document the named project list")
+# PLT-AC-88 — Four named links under a full-width hero.
+unless HOME.include?("PLT-AC-88: from 1024px the Projects band is four named links under the hero")
+  failed = 1 if fail!("PLT-AC-88: home.css must document the four-up project row")
 end
-unless HOME.match?(/\.home-project-index\s*\{[^}]*display:\s*flex[^}]*flex-direction:\s*column/m)
-  failed = 1 if fail!("PLT-AC-88: the project list must stack as a column")
+unless HOME.match?(/@media \(min-width: 1024px\)[\s\S]*\.home-project-index\s*\{[^}]*grid-template-columns:\s*repeat\(4,\s*minmax\(0,\s*1fr\)\)/)
+  failed = 1 if fail!("PLT-AC-88: desktop projects must be four columns")
 end
-unless HOME.match?(/@media \(min-width: 1024px\)[\s\S]*\.home-project-index\s*\{[^}]*width:\s*100%/)
-  failed = 1 if fail!("PLT-AC-88: the desktop list must span the column")
+unless HOME.match?(/\.home-project-index\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/)
+  failed = 1 if fail!("PLT-AC-88: narrow projects must be two columns")
 end
-unless HOME.match?(/@media \(min-width: 1024px\)[\s\S]*\.home-band\[data-home-kind="portfolio"\] \.home-band-inner[\s\S]{0,400}?padding-top:\s*4px/)
-  failed = 1 if fail!("PLT-AC-88: portfolio top pad must be 4px so the bar meets the hero")
+unless HOME.match?(/@media \(min-width: 1024px\)[\s\S]*\.home-hero\s*\{[^}]*display:\s*grid/)
+  failed = 1 if fail!("PLT-AC-88: the desktop hero must set the photo beside the text")
 end
 unless HOME.match?(/\.home-project-name\s*\{[^}]*font-size:\s*var\(--type-card\)/)
   failed = 1 if fail!("PLT-AC-88: project names must use the card title size, under the section title")
@@ -40,8 +40,8 @@ end
 if HOME.match?(/\.home-project-inventory-row\b/) || HOME.match?(/\.home-projects-bench\b/)
   failed = 1 if fail!("PLT-AC-88: the icon strip and specimen bench must be gone")
 end
-unless SPEC.include?("named project list") && SPEC.include?("hero plate stretches")
-  failed = 1 if fail!("PLT-AC-88: spec must describe the named project list and the stretched hero plate")
+unless SPEC.include?("four named links") && SPEC.include?("full-width hero")
+  failed = 1 if fail!("PLT-AC-88: spec must describe the four named links and the full-width hero")
 end
 
 # PLT-AC-89 — soft edgeless overlay, no panel behind copy
