@@ -118,6 +118,11 @@ if ! node scripts/test/test-detail-meta.mjs; then
   failed=1
 fi
 
+echo "-- scripts/test/test-home-project-summary.mjs"
+if ! node scripts/test/test-home-project-summary.mjs; then
+  failed=1
+fi
+
 echo "-- scripts/test/test-hero-portraits.mjs"
 if ! node scripts/test/test-hero-portraits.mjs; then
   failed=1
