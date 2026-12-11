@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Home project cards show the project's `tagline` when front matter sets one and leaves `description` blank. A card with neither field still shows the body excerpt.
+
 ## 2.5.6
 
 - Desktop home project cards show each entry's thumbnail in a 16:9 frame. The frame is grayscale (`90%`, `60%` on hover) and zooms the way the draft cards do. Below 1024px the cards stay text.

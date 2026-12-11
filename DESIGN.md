@@ -533,7 +533,7 @@ lives in one block in [`assets/css/base.css`](assets/css/base.css) under
 `blockFields(item)` is the shared reader underneath them. It takes
 `front_matter.title | date | last_updated | language | tags`, falling back to
 the item's own keys, and calls `listingPreview(item)` for the summary
-(`description` → `excerpt` → an extract from `body_markdown`).
+(`description` → `tagline` → `excerpt` → an extract from `body_markdown`).
 
 ### The house rule
 
