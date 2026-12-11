@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 2.5.7
+
 - Home project cards show the project's `tagline` when front matter sets one and leaves `description` blank. A card with neither field still shows the body excerpt.
 
 ## 2.5.6
