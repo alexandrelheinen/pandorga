@@ -108,6 +108,11 @@
       var fm = (item && item.front_matter) || {};
       var editorial = String(fm.description || '').trim();
       if (editorial) return editorial;
+      // Portfolio entries store the editorial summary in tagline. The
+      // exported excerpt is a body extract, so it comes after tagline
+      // (PLT-AC-140).
+      var tagline = String(fm.tagline || '').trim();
+      if (tagline) return tagline;
       var excerpt = String(fm.excerpt || '').trim();
       if (excerpt) return excerpt;
       return textExcerpt((item && item.body_markdown) || '');
