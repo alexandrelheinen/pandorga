@@ -30,6 +30,7 @@ import {
   asObjectMap,
 } from "./lib/yaml-doc.js";
 import { renderMediaPane, openMediaDir, mediaRootFromSchema } from "./media/browser.js";
+import { describeAiProofError } from "./lib/ai-proof-errors.js";
 
 const PUBLISHABLE_KEY =
   import.meta.env.VITE_CLERK_PUBLISHABLE_KEY ||
@@ -320,6 +321,11 @@ const state = {
    */
   aiProofSelection: null,
   /**
+   * Mapped AI Proof failure (docs/features/studio-proof.md §8).
+   * @type {{ kind: string, message: string, hint: string, retry: boolean, cooldownSec: number | null, mode?: string, remainingSec?: number } | null}
+   */
+  aiProofError: null,
+  /**
    * Open left-nav accordion groups. Seeded with schema groups on first
    * shell render so the rail matches Stitch (all sections visible).
    */
@@ -521,6 +527,13 @@ function clearError() {
   state.error = "";
   state.errorCode = "";
   state.errorDetail = "";
+  clearAiProofError();
+}
+
+function clearAiProofError() {
+  clearTimeout(state._aiProofCooldownTimer);
+  state._aiProofCooldownTimer = null;
+  state.aiProofError = null;
 }
 
 function currentNavLabel() {
@@ -1713,6 +1726,9 @@ function renderMediaNavGroup() {
  * Dark / Discard / Save, so on a phone it ellipsizes to the error code.
  */
 function renderErrorBanner() {
+  if (state.aiProofError && state.file) {
+    return renderAiProofErrorBanner();
+  }
   if (!state.error) return null;
   // The collection list already paints .list-error with the same sentence.
   if (!state.file && !state.mediaOpen) return null;
@@ -1744,6 +1760,57 @@ function renderErrorBanner() {
     el("p", { className: "studio-error-message", text: state.error }),
     el("div", { className: "studio-error-actions" }, actions),
   ]);
+}
+
+/** AI Proof failure banner — docs/features/studio-proof.md §8. */
+function renderAiProofErrorBanner() {
+  const info = state.aiProofError;
+  if (!info) return null;
+  const children = [
+    el("p", {
+      className: "studio-error-message",
+      text:
+        info.kind === "rate_limited"
+          ? `AI Proof is busy. Try again in ${info.remainingSec ?? info.cooldownSec ?? 60} s.`
+          : info.message,
+    }),
+  ];
+  if (info.hint) {
+    children.push(
+      el("p", { className: "studio-error-hint", text: info.hint })
+    );
+  }
+  const actions = [];
+  if (info.retry && info.mode) {
+    const mode = info.mode;
+    actions.push(
+      el("button", {
+        className: "btn",
+        type: "button",
+        text: "Try again",
+        onClick: () => {
+          clearAiProofError();
+          syncErrorBanner();
+          syncAiProofControls();
+          void startRewrite(mode);
+        },
+      })
+    );
+  }
+  actions.push(
+    el("button", {
+      className: "btn",
+      type: "button",
+      text: "Dismiss",
+      onClick: () => {
+        clearAiProofError();
+        syncErrorBanner();
+        syncAiProofControls();
+      },
+    })
+  );
+  children.push(el("div", { className: "studio-error-actions" }, actions));
+  return el("div", { className: "studio-error-banner", role: "alert" }, children);
 }
 
 /** Show or hide the failure banner without rebuilding the editor. */
@@ -2001,21 +2068,86 @@ function syncEditorPathDirty() {
 function canAiProof() {
   if (!state.file || isYamlCollection()) return false;
   if (state.aiProofBusy) return false;
+  if (state.aiProofError?.kind === "unconfigured") return false;
+  if (state.aiProofError?.kind === "rate_limited") return false;
   return Boolean(String(state.fields?.language || "").trim());
 }
 
 function syncAiProofControls() {
   const busy = state.aiProofBusy;
+  const cooling =
+    state.aiProofError?.kind === "rate_limited"
+      ? state.aiProofError.remainingSec ?? state.aiProofError.cooldownSec
+      : null;
   const enabled = canAiProof() && !busy;
   for (const action of ["correct", "refine"]) {
     for (const item of document.querySelectorAll(`[data-studio-action='${action}']`)) {
       item.disabled = !enabled;
+      const base =
+        action === "refine"
+          ? "Clarity and flow (selection or full body), using writing guidelines"
+          : "Spelling and grammar (selection or full body)";
+      if (cooling != null) {
+        item.title = `AI Proof is busy. Try again in ${cooling} s.`;
+      } else if (state.aiProofError?.kind === "unconfigured") {
+        item.title = state.aiProofError.message;
+      } else {
+        item.title = item.getAttribute("aria-label") || base;
+      }
       const label = item.querySelector(".editor-ai-proof-label");
       if (!label) continue;
       if (busy) label.textContent = "Working…";
       else label.textContent = action === "refine" ? "Refine" : "Correct";
     }
   }
+}
+
+/**
+ * @param {"correct"|"refine"} mode
+ * @param {any} err
+ */
+function setAiProofErrorFromFailure(mode, err) {
+  const described = describeAiProofError({
+    code: err?.code || err?.data?.error || "",
+    status: err?.status || 0,
+    message: err?.message || "",
+    retryAfterSec: err?.retryAfterSec,
+  });
+  state.aiProofError = {
+    ...described,
+    mode,
+    remainingSec: described.cooldownSec,
+  };
+  // Do not dump response bodies into errorDetail for AI Proof failures.
+  state.error = "";
+  state.errorCode = "";
+  state.errorDetail = "";
+  if (described.kind === "rate_limited") {
+    startAiProofCooldown();
+  }
+  syncErrorBanner();
+  syncAiProofControls();
+}
+
+function startAiProofCooldown() {
+  clearTimeout(state._aiProofCooldownTimer);
+  const tick = () => {
+    const info = state.aiProofError;
+    if (!info || info.kind !== "rate_limited") return;
+    const left = Number(info.remainingSec);
+    if (!Number.isFinite(left) || left <= 1) {
+      clearAiProofError();
+      syncErrorBanner();
+      syncAiProofControls();
+      return;
+    }
+    info.remainingSec = left - 1;
+    info.message = `AI Proof is busy. Try again in ${info.remainingSec} s.`;
+    syncErrorBanner();
+    syncAiProofControls();
+    state._aiProofCooldownTimer = setTimeout(tick, 1000);
+  };
+  state._aiProofCooldownTimer = setTimeout(tick, 1000);
 }
 
 function closeEditorMenus() {
@@ -2167,6 +2299,8 @@ function resolveAiProofTarget() {
 async function startRewrite(mode) {
   closeEditorMenus();
   flashAiProofHint("");
+  clearAiProofError();
+  syncErrorBanner();
   if (!canAiProof()) {
     flashAiProofHint("Set language in front matter before AI Proof.");
     syncCommitButtons();
@@ -2249,9 +2383,7 @@ async function startRewrite(mode) {
         ? `Refined ${scope} (${patches.length}${dropped}).`
         : `Corrected ${scope} (${patches.length}${dropped}).`;
   } catch (err) {
-    captureError(err);
-    const detail = state.error;
-    state.error = detail ? `AI Proof failed. ${detail}` : "AI Proof failed.";
+    setAiProofErrorFromFailure(mode, err);
   } finally {
     state.aiProofBusy = false;
     syncAiProofControls();

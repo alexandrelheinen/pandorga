@@ -503,18 +503,20 @@ export async function onRequest(context) {
       return json({ yaml: file.content }, 200, request);
     }
 
-    // AC-PRF-01…17 — Correct / Refine (docs/features/studio-proof.md).
+    // AC-PRF-01…37 — Correct / Refine (docs/features/studio-proof.md).
     if (head === "rewrite" && request.method === "POST") {
       const rewriteBudget = rewriteRateLimit(request, auth.userId);
       if (!rewriteBudget.allowed) {
+        const retryAfterSec = Math.max(1, Number(rewriteBudget.retryAfterSec) || 60);
         return json(
           {
             error: "rate_limited",
             message: "AI Proof is limited to a few runs a minute. Wait, then try again.",
+            retry_after_sec: retryAfterSec,
           },
           429,
           request,
-          { "Retry-After": String(rewriteBudget.retryAfterSec) }
+          { "Retry-After": String(retryAfterSec) }
         );
       }
       let body;
@@ -529,7 +531,24 @@ export async function onRequest(context) {
       } catch (err) {
         const code = err.code || "server_error";
         const status = err.status || 500;
-        return json({ error: code, message: String(err.message || err) }, status, request);
+        const message = String(err.message || err);
+        if (code === "llm_rate_limited" || status === 429) {
+          const retryAfterSec = Math.max(
+            1,
+            Number(err.retryAfterSec) > 0 ? Number(err.retryAfterSec) : 60
+          );
+          return json(
+            {
+              error: code,
+              message,
+              retry_after_sec: retryAfterSec,
+            },
+            status,
+            request,
+            { "Retry-After": String(retryAfterSec) }
+          );
+        }
+        return json({ error: code, message }, status, request);
       }
     }
 
