@@ -30,6 +30,25 @@ merely contains one of those strings is refused.
 | `STUDIO_ALLOWED_ORIGINS` | Comma-separated exact Origins |
 | `CLERK_*` | Auth (see Clerk docs) |
 | `STUDIO_GUIDELINES_URL` | Optional; enables Refine |
+| `STUDIO_LLM_API_KEY` | Required for AI Proof (Correct / Refine). Bearer token for an OpenAI-compatible Chat Completions API. Secret. |
+
+AI Proof optional overrides (defaults target NVIDIA NIM; see
+[studio-proof.md](features/studio-proof.md)):
+
+| Variable | Default | Notes |
+|---|---|---|
+| `STUDIO_LLM_BASE_URL` | `https://integrate.api.nvidia.com/v1` | API root without `/chat/completions` |
+| `STUDIO_LLM_MODEL` | `nvidia/nemotron-3-ultra-550b-a55b` | Model id |
+| `STUDIO_LLM_JSON_MODE` | `prompt` | `prompt`, `json_object`, or `json_schema` |
+| `STUDIO_LLM_EXTRA_BODY` | none | JSON object merged into the request (must not override `model` or `messages`) |
+| `STUDIO_LLM_TIMEOUT_MS` | `45000` | Upstream timeout, clamped to 1000–55000 |
+| `STUDIO_LLM_MAX_TOKENS` | `8192` | Sent as `max_tokens` |
+| `STUDIO_LLM_TEMPERATURE_CORRECT` | `0` | Correct temperature override |
+| `STUDIO_LLM_TEMPERATURE_REFINE` | `0.35` | Refine temperature override |
+
+`GEMINI_API_KEY` and `GEMINI_MODEL` are no longer read. After deploying a
+build that uses `STUDIO_LLM_*`, delete those Gemini variables from the
+consuming site's Pages environment.
 
 Optional overrides (prefer site `_config.yml` instead):
 

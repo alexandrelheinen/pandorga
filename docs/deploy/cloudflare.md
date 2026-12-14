@@ -18,9 +18,12 @@ here because that is the supported editor host today.
    expects a new `schema_version`. If CI calls the gem publish script through a
    site wrapper, export `PANDORGA_SITE_ROOT` to the site root first. Otherwise
    publish exits with an error (media would otherwise be skipped).
-7. Set Pages secrets: `GITHUB_REPO`, `STUDIO_ALLOWED_ORIGINS`, Clerk keys.
-   Object-store publish needs `S3_*` or legacy `R2_*` credentials
-   (`S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`).
+7. Set Pages secrets: `GITHUB_REPO`, `STUDIO_ALLOWED_ORIGINS`, Clerk keys,
+   and `STUDIO_LLM_API_KEY` when Studio AI Proof is enabled (optional
+   `STUDIO_LLM_*` overrides; see [studio.md](../studio.md)). Delete any
+   leftover `GEMINI_*` variables after that deploy. Object-store publish
+   needs `S3_*` or legacy `R2_*` credentials (`S3_ENDPOINT`, `S3_BUCKET`,
+   `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`).
 
 ## Build watch paths
 
