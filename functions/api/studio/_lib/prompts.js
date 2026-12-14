@@ -1,6 +1,6 @@
 /**
- * Gemini prompt builders for Studio Correct / Refine.
- * Spec: docs/features/studio-proof.md §8 (AC-PRF-11, AC-PRF-15, AC-PRF-17).
+ * Prompt builders for Studio Correct / Refine.
+ * Spec: docs/features/studio-proof.md §3, §8 (AC-PRF-11, AC-PRF-15, AC-PRF-17).
  */
 
 import { formatBlocksForPrompt } from "./blocks.js";
@@ -117,8 +117,16 @@ export function truncateGuidelines(body, maxChars = 48_000) {
  * @param {{ before?: string, after?: string } | null} [opts.context]
  * @param {string} [opts.guidelinesBody]
  * @param {{ index: number, text: string }[] | null} [opts.blocks]
+ * @returns {{
+ *   mode: "correct"|"refine",
+ *   system: string,
+ *   user: string,
+ *   temperature: number,
+ *   schema: object,
+ *   schemaName: string,
+ * }}
  */
-export function buildGeminiRequest({
+export function buildProofRequest({
   mode,
   language,
   path,
@@ -150,13 +158,12 @@ export function buildGeminiRequest({
   }
 
   return {
-    systemInstruction: { parts: [{ text: system }] },
-    contents: [{ role: "user", parts: [{ text: parts.join("\n") }] }],
-    generationConfig: {
-      temperature: mode === "refine" ? 0.35 : 0,
-      responseMimeType: "application/json",
-      responseSchema: mode === "refine" ? REFINE_SCHEMA : CORRECT_SCHEMA,
-    },
+    mode,
+    system,
+    user: parts.join("\n"),
+    temperature: mode === "refine" ? 0.35 : 0,
+    schema: mode === "refine" ? REFINE_SCHEMA : CORRECT_SCHEMA,
+    schemaName: mode === "refine" ? "refine_patches" : "correct_patches",
   };
 }
 

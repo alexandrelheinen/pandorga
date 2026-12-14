@@ -2648,6 +2648,15 @@ textarea.body-source.editor-surface {
   overflow-wrap: anywhere;
 }
 
+.studio-error-hint {
+  margin: 0;
+  color: var(--on-surface-variant);
+  font-size: var(--studio-type-body);
+  line-height: 1.4;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .studio-error-actions {
   display: flex;
   flex-wrap: wrap;

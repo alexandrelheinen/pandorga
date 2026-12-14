@@ -144,7 +144,7 @@ export function flattenBlockPatches(blocks, patches) {
 }
 
 /**
- * Format blocks for the Gemini user message.
+ * Format blocks for the proof user message.
  * @param {{ index: number, text: string }[]} blocks
  */
 export function formatBlocksForPrompt(blocks) {

@@ -4,6 +4,28 @@ export function setTokenGetter(fn) {
   getToken = fn;
 }
 
+/**
+ * Prefer JSON `retry_after_sec`, else `Retry-After` header (integer seconds).
+ * Spec: docs/features/studio-proof.md §8 (AC-PRF-34).
+ * @param {any} data
+ * @param {Response} res
+ * @returns {number | null}
+ */
+function readRetryAfterSec(data, res) {
+  const fromBody = Number(data?.retry_after_sec);
+  if (Number.isFinite(fromBody) && fromBody > 0) {
+    return Math.floor(fromBody);
+  }
+  const header = res.headers.get("Retry-After");
+  if (header != null && header !== "") {
+    const fromHeader = Number(header);
+    if (Number.isFinite(fromHeader) && fromHeader > 0) {
+      return Math.floor(fromHeader);
+    }
+  }
+  return null;
+}
+
 async function api(path, init = {}) {
   const token = await getToken();
   const headers = {
@@ -33,6 +55,7 @@ async function api(path, init = {}) {
     err.status = res.status;
     err.code = data?.error || "";
     err.data = data;
+    err.retryAfterSec = readRetryAfterSec(data, res);
     throw err;
   }
   return data;

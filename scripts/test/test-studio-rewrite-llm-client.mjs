@@ -382,7 +382,7 @@ async function run() {
     }
   });
 
-  await check("AC-PRF-24/25 timeout abort → llm_timeout; clamp", async () => {
+  await check("AC-PRF-24/25 timeout abort → llm_timeout", async () => {
     installFetch(async (_url, init) => {
       const signal = init?.signal;
       return new Promise((_resolve, reject) => {
@@ -407,26 +407,33 @@ async function run() {
     } finally {
       restoreFetch();
     }
+  });
 
-    // Clamped timeout is applied: very large value still aborts (use short mock).
-    installFetch(async (_url, init) => {
-      const signal = init?.signal;
-      return new Promise((_resolve, reject) => {
-        signal?.addEventListener("abort", () => {
-          reject(Object.assign(new Error("aborted"), { name: "AbortError" }));
-        });
-      });
-    });
+  await check("AC-PRF-25 timeout clamp 1000..55000 via request AbortSignal", async () => {
+    /** @type {number | null} */
+    let seenTimeout = null;
+    const realSetTimeout = globalThis.setTimeout;
+    const realClearTimeout = globalThis.clearTimeout;
+    globalThis.setTimeout = (fn, ms, ...args) => {
+      if (typeof ms === "number" && ms >= 1000) seenTimeout = ms;
+      return realSetTimeout(fn, ms, ...args);
+    };
+    installFetch(async () => chatOk(JSON.stringify({ patches: [] })));
     try {
-      await assert.rejects(
-        () =>
-          callLlm(
-            baseEnv({ STUDIO_LLM_TIMEOUT_MS: "999999" }),
-            correctRequest()
-          ),
-        (err) => err.code === "llm_timeout"
+      await callLlm(
+        baseEnv({ STUDIO_LLM_TIMEOUT_MS: "50" }),
+        correctRequest()
       );
+      assert.equal(seenTimeout, 1000, "timeout below 1000 clamps up");
+      seenTimeout = null;
+      await callLlm(
+        baseEnv({ STUDIO_LLM_TIMEOUT_MS: "999999" }),
+        correctRequest()
+      );
+      assert.equal(seenTimeout, 55000, "timeout above 55000 clamps down");
     } finally {
+      globalThis.setTimeout = realSetTimeout;
+      globalThis.clearTimeout = realClearTimeout;
       restoreFetch();
     }
   });
