@@ -13,6 +13,14 @@ is `Pandorga::VERSION` (`lib/pandorga/version.rb`).
 
 Read [CHANGELOG.md](../CHANGELOG.md) before you bump.
 
+## Studio OpenAI-compatible AI Proof (2.6.0)
+
+Correct and Refine call an OpenAI-compatible Chat Completions API. Set
+`STUDIO_LLM_API_KEY` on the consuming site's Cloudflare Pages project
+(optional `STUDIO_LLM_*` overrides; defaults target NVIDIA NIM). Delete
+`GEMINI_API_KEY` and `GEMINI_MODEL`. See [studio.md](studio.md) and
+[features/studio-proof.md](features/studio-proof.md).
+
 ## Detail metadata (2.5.0)
 
 No new `pandorga:` key. The build command already runs
@@ -391,7 +399,7 @@ Consumer sites should pin a release tag, not `main`:
 gem "pandorga", "~> 2.0"
 
 # Or pin a GitHub release tag
-gem "pandorga", github: "alexandrelheinen/pandorga", tag: "v2.5.7"
+gem "pandorga", github: "alexandrelheinen/pandorga", tag: "v2.6.0"
 ```
 
 After a bump, run `bundle update pandorga` and commit `Gemfile.lock`. Host
@@ -441,7 +449,7 @@ Manual publish (optional, local MFA may apply):
 
 ```bash
 mise exec -- gem build pandorga.gemspec
-mise exec -- gem push pandorga-2.5.7.gem
+mise exec -- gem push pandorga-2.6.0.gem
 ```
 
 ## Android shell (1.2+)

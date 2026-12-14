@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 2.6.0
+
+- Studio AI Proof (Correct and Refine) uses a provider-agnostic OpenAI-compatible Chat Completions client instead of Gemini. Defaults target NVIDIA NIM (`nvidia/nemotron-3-ultra-550b-a55b`). Configure `STUDIO_LLM_API_KEY` (and optional `STUDIO_LLM_*`); delete `GEMINI_*` after deploy. The Studio SPA maps provider errors to plain messages, retry, and a rate-limit countdown.
+
 ## 2.5.7
 
 - Home project cards show the project's `tagline` when front matter sets one and leaves `description` blank. A card with neither field still shows the body excerpt.
