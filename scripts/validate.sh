@@ -158,6 +158,21 @@ if ! node scripts/test/test-studio-auth.mjs; then
   failed=1
 fi
 
+echo "-- scripts/test/test-studio-rewrite-llm-client.mjs"
+if ! node scripts/test/test-studio-rewrite-llm-client.mjs; then
+  failed=1
+fi
+
+echo "-- scripts/test/test-studio-rewrite-sanitize.mjs"
+if ! node scripts/test/test-studio-rewrite-sanitize.mjs; then
+  failed=1
+fi
+
+echo "-- scripts/test/test-studio-ai-proof-errors.mjs"
+if ! node scripts/test/test-studio-ai-proof-errors.mjs; then
+  failed=1
+fi
+
 if [[ "$failed" -ne 0 ]]; then
   echo "VALIDATE FAILED"
   exit 1

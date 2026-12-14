@@ -11,7 +11,7 @@ import {
 } from "../../functions/api/studio/_lib/blocks.js";
 import { sanitizePatches } from "../../functions/api/studio/_lib/sanitize.js";
 import {
-  buildGeminiRequest,
+  buildProofRequest,
   truncateGuidelines,
 } from "../../functions/api/studio/_lib/prompts.js";
 
@@ -159,26 +159,27 @@ const text =
 }
 
 {
-  const req = buildGeminiRequest({
+  const req = buildProofRequest({
     mode: "correct",
     language: "en",
     path: "content/collections/articles/x.md",
     text: "teh",
   });
-  const sys = req.systemInstruction.parts[0].text;
-  assert.ok(sys.includes("mechanical corrector"));
-  assert.ok(!sys.includes("Writing guidelines (published pack)"));
+  assert.ok(req.system.includes("mechanical corrector"));
+  assert.ok(!req.system.includes("Writing guidelines (published pack)"));
+  assert.equal(req.temperature, 0);
+  assert.equal(req.schemaName, "correct_patches");
   assert.equal(
-    req.generationConfig.responseSchema.properties.patches.items.required.includes(
-      "start"
-    ),
+    req.schema.properties.patches.items.required.includes("start"),
     true
   );
+  assert.ok(req.user.includes("mode: correct"));
+  assert.ok(req.user.includes("teh"));
 }
 
 {
   const blocks = splitIntoBlocks("Short prose for refine.\n\nAnother beat.");
-  const req = buildGeminiRequest({
+  const req = buildProofRequest({
     mode: "refine",
     language: "pt-BR",
     path: "content/collections/posts/x.md",
@@ -186,18 +187,14 @@ const text =
     guidelinesBody: "You are not a co-author.\n",
     blocks,
   });
-  const sys = req.systemInstruction.parts[0].text;
-  const user = req.contents[0].parts[0].text;
-  assert.ok(sys.includes("tone consistency") || sys.includes("Preserve tone"));
-  assert.ok(sys.includes("not a co-author"));
-  assert.ok(sys.includes("invoked Refine"));
-  assert.ok(user.includes("blocks:"));
-  assert.ok(user.includes("[0]"));
-  assert.ok(
-    req.generationConfig.responseSchema.properties.patches.items.required.includes(
-      "block"
-    )
-  );
+  assert.ok(req.system.includes("tone consistency") || req.system.includes("Preserve tone"));
+  assert.ok(req.system.includes("not a co-author"));
+  assert.ok(req.system.includes("invoked Refine"));
+  assert.equal(req.temperature, 0.35);
+  assert.equal(req.schemaName, "refine_patches");
+  assert.ok(req.user.includes("blocks:"));
+  assert.ok(req.user.includes("[0]"));
+  assert.ok(req.schema.properties.patches.items.required.includes("block"));
 }
 
 {
