@@ -475,7 +475,7 @@ html[data-theme="light"] .home-hero-plate {
    third column is measured against them rather than given a size of its own —
    see --home-featured-plate-height and `.home-featured .ledger-poster`. */
 .home-featured {
-  --home-featured-title-size: var(--type-card-lg);
+  --home-featured-title-size: var(--type-role-featured);
   --home-featured-title-line: 1.25;
   --home-featured-copy-line: var(--leading-body);
   position: relative;
@@ -600,7 +600,7 @@ html[data-theme="light"] .home-hero-plate {
 
 [data-home-kind="articles"] .home-card-grid .card-title,
 [data-home-kind="articles"] .home-card-grid .ledger-card-title {
-  font-size: var(--type-card);
+  font-size: var(--type-role-headline);
 }
 
 /* Phone only: the featured card's text sat against the top rule. One
@@ -617,7 +617,7 @@ html[data-theme="light"] .home-hero-plate {
 .home-card-grid .card-title,
 .home-draft-card .ledger-card-title {
   font-family: var(--font-content-title);
-  font-size: var(--type-card);
+  font-size: var(--type-role-headline);
   font-weight: var(--weight-title);
   font-synthesis: none;
 }

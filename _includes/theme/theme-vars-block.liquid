@@ -14,6 +14,18 @@
 {% assign sf = theme_shared.fonts %}
 {% assign sm = theme_shared.motion %}
 {% assign sg = theme_shared.geometry %}
+{% assign stype = theme_shared.type %}
+{% assign slayout = theme_shared.layout %}
+{% assign role_identity = stype.identity | default: "page" | replace: "_", "-" %}
+{% assign role_page_title = stype.page_title | default: "page" | replace: "_", "-" %}
+{% assign role_featured = stype.featured | default: "card_lg" | replace: "_", "-" %}
+{% assign role_headline = stype.headline | default: "card" | replace: "_", "-" %}
+{% assign role_section = stype.section | default: "section" | replace: "_", "-" %}
+{% assign role_intro = stype.intro | default: "dek" | replace: "_", "-" %}
+{% assign role_body = stype.body | default: "body" | replace: "_", "-" %}
+{% assign role_meta = stype.meta | default: "meta" | replace: "_", "-" %}
+{% assign role_caption = stype.caption | default: "dek" | replace: "_", "-" %}
+{% assign role_label = stype.label | default: "label" | replace: "_", "-" %}
 {% assign ts = theme_profile.static %}
 {% assign color_primary = tc.primary | default: "#1c5a7a" %}
 {% assign color_secondary = tc.secondary | default: "#287445" %}
@@ -77,6 +89,31 @@
     --border-ink: color-mix(in srgb, {{ tn.on_surface | default: "#1b1c15" }} 5%, {{ tn.background | default: "#ffffff" }});
     --border-ink-strong: color-mix(in srgb, {{ tn.on_surface | default: "#1b1c15" }} 8%, {{ tn.background | default: "#ffffff" }});
     --radius-card: {{ sg.radius_card | default: "0" }};
+    /* Semantic type roles and layout tokens (PLT-AC-141, PLT-AC-142).
+       Roles alias the ledger --type-* steps. Both palettes emit the same names. */
+    --type-role-identity: var(--type-{{ role_identity }});
+    --type-role-page-title: var(--type-{{ role_page_title }});
+    --type-role-featured: var(--type-{{ role_featured }});
+    --type-role-headline: var(--type-{{ role_headline }});
+    --type-role-section: var(--type-{{ role_section }});
+    --type-role-intro: var(--type-{{ role_intro }});
+    --type-role-body: var(--type-{{ role_body }});
+    --type-role-meta: var(--type-{{ role_meta }});
+    --type-role-caption: var(--type-{{ role_caption }});
+    --type-role-label: var(--type-{{ role_label }});
+    --layout-gutter: {{ slayout.gutter | default: "2rem" }};
+    --layout-gutter-phone: {{ slayout.gutter_phone | default: "1rem" }};
+    --layout-measure: {{ slayout.measure | default: "45rem" }};
+    --layout-shell: {{ slayout.shell | default: "80rem" }};
+    --layout-section-y: {{ slayout.section_y | default: "3rem" }};
+    --layout-section-y-wide: {{ slayout.section_y_wide | default: "4.5rem" }};
+    --layout-gap: {{ slayout.gap | default: "1rem" }};
+    --layout-gap-wide: {{ slayout.gap_wide | default: "1.5rem" }};
+    --bp-sm: {{ slayout.bp_sm | default: "640px" }};
+    --bp-md: {{ slayout.bp_md | default: "768px" }};
+    --bp-lg: {{ slayout.bp_lg | default: "1024px" }};
+    --bp-xl: {{ slayout.bp_xl | default: "1280px" }};
+    --reading-measure: var(--layout-measure);
     --cubist-card-border: var(--border-gentle);
     --cubist-card-border-hover: var(--border-gentle-hover);
     --color-background: {{ tn.background | default: "#ffffff" }};

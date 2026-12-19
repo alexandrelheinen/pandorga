@@ -36,3 +36,33 @@ motion:
 
 geometry:
   radius_card: "0"
+
+# Semantic type roles. Values name an existing --type-* step. Sizes stay on
+# the ledger scale in assets/css/base.css (PLT-AC-141).
+type:
+  identity: "page"
+  page_title: "page"
+  featured: "card_lg"
+  headline: "card"
+  section: "section"
+  intro: "dek"
+  body: "body"
+  meta: "meta"
+  caption: "dek"
+  label: "label"
+
+# Responsive layout tokens (PLT-AC-142). Gutters match --gutter and
+# --gutter-mobile. Measure is the reading column.
+layout:
+  gutter: "2rem"
+  gutter_phone: "1rem"
+  measure: "45rem"
+  shell: "80rem"
+  section_y: "3rem"
+  section_y_wide: "4.5rem"
+  gap: "1rem"
+  gap_wide: "1.5rem"
+  bp_sm: "640px"
+  bp_md: "768px"
+  bp_lg: "1024px"
+  bp_xl: "1280px"
