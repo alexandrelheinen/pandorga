@@ -305,6 +305,17 @@ shards:
 # Spacing. A named scale in custom properties, in assets/css/base.css.
 # Tailwind's default 0.25rem rungs are still in use in the Liquid chrome.
 # ─────────────────────────────────────────────────────────────
+# Layout tokens emitted beside the spacing scale (PLT-AC-142).
+# --reading-measure resolves to --layout-measure.
+layoutTokensLive:
+  gutter: "--layout-gutter (aliases --gutter)"
+  gutterPhone: "--layout-gutter-phone (aliases --gutter-mobile)"
+  measure: "--layout-measure / --reading-measure = 45rem"
+  shell: "--layout-shell = 80rem"
+  sectionY: "--layout-section-y / --layout-section-y-wide"
+  gap: "--layout-gap / --layout-gap-wide"
+  breakpoints: "--bp-sm 640px, --bp-md 768px, --bp-lg 1024px, --bp-xl 1280px"
+
 spacing:
   scale:
     xs: "0.25rem"                         # --space-xs
@@ -462,10 +473,10 @@ Source of truth for the values above:
 | Print | [`assets/css/cv-print.css`](assets/css/cv-print.css) |
 | Shell chrome | [`_layouts/shell.html`](_layouts/shell.html) |
 
-A note on names. The palette files still call the system the **Brazilian
-Ledger**; the component layer the redesign added calls itself the
-**Architectural Ledger**. They are the same design system. Nothing in the code
-reconciles the two names.
+A note on names. The platform default theme is the **Architectural Ledger**
+(`ADR-001`, `docs/theming.md`). The palette files and this document still
+use **Brazilian Ledger** as the palette-file alias. They are the same
+design system.
 
 ---
 
@@ -757,6 +768,24 @@ Print CV may keep a private face path in the consuming site's
 Type sizes live as `--type-*` tokens on `html` in `base.css`, mapped from the
 Stitch Borders scale (§19.4 of reimagined-borders). Page CSS must consume
 those tokens — no one-off rem sizes for roles that already have a step.
+
+Semantic roles (`PLT-AC-141`) alias those steps. Home featured titles read
+`--type-role-featured` (`--type-card-lg`). Listed home card titles read
+`--type-role-headline` (`--type-card`). The aliases do not change computed
+sizes.
+
+| Semantic role | Token | Ledger step |
+| :--- | :--- | :--- |
+| Site identity | `--type-role-identity` | `--type-page` |
+| Page title | `--type-role-page-title` | `--type-page` |
+| Featured headline | `--type-role-featured` | `--type-card-lg` |
+| Standard headline | `--type-role-headline` | `--type-card` |
+| Section heading | `--type-role-section` | `--type-section` |
+| Introductory text | `--type-role-intro` | `--type-dek` |
+| Body text | `--type-role-body` | `--type-body` |
+| Metadata | `--type-role-meta` | `--type-meta` |
+| Captions | `--type-role-caption` | `--type-dek` |
+| Labels | `--type-role-label` | `--type-label` |
 
 | Role | Family | Weight | Size token |
 | :--- | :--- | :--- | :--- |
@@ -1349,7 +1378,9 @@ them.
 
 1. **Two names for one system.** `_data/themes/*.yml` says "Brazilian Ledger";
    `base.css`, `cv-print.css` and every `ledger/*.css` header say
-   "Architectural Ledger". Nothing reconciles them.
+   "Architectural Ledger". `ADR-001` and `docs/theming.md` use Architectural
+   Ledger as the platform name. Brazilian Ledger remains the palette-file
+   alias. Whether this document title changes is an owner decision.
 2. **The block library is not yet the only source of cards.** Five layouts
    still hand-build card or row markup — see *Where the library is not yet the
    only source*. The sources card and the CV's `renderProduct` are archive

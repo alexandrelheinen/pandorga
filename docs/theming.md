@@ -10,7 +10,7 @@ includes when a token already exists.
 |---|---|
 | `_data/themes/light.yml` | Light palette (default Architectural Ledger colours) |
 | `_data/themes/dark.yml` | Dark palette |
-| `_data/themes/shared.yml` | Fonts, motion, and geometry shared by both palettes |
+| `_data/themes/shared.yml` | Fonts, motion, geometry, type roles, and layout tokens shared by both palettes |
 
 `theme-context.liquid` loads the active colour file plus `shared.yml`, so a
 palette swap cannot drift the type stack.
@@ -33,19 +33,20 @@ toggle writes the chosen name into `localStorage` under `storage_key`.
 Place `_data/themes/light.yml`, `dark.yml`, or `shared.yml` in the site root.
 Jekyll merges site data over the theme gem, so your file replaces the gem
 default for that name. Keep the same key shape (`colors`, `neutrals`,
-`links`, and the shared `fonts` / `motion` / `geometry` maps).
+`links`, and the shared `fonts` / `motion` / `geometry` / `type` /
+`layout` maps).
 
 ## Fonts in site config
 
 `pandorga.fonts` names the Google Fonts families for one site. A role you
-leave out keeps the face in `shared.yml` (Cinzel Decorative, Newsreader,
+leave out keeps the face in `shared.yml` (Ancizar Serif, Ancizar Sans,
 Courier Prime, and Marcellus SC in the gem). A role you set wins over
 that file.
 
 | Key | Default family |
 |---|---|
-| `pandorga.fonts.title` | Cinzel Decorative |
-| `pandorga.fonts.body` | Newsreader |
+| `pandorga.fonts.title` | Ancizar Serif |
+| `pandorga.fonts.body` | Ancizar Sans |
 | `pandorga.fonts.mono` | Courier Prime |
 | `pandorga.fonts.label` | Marcellus SC |
 | `pandorga.fonts.subtitle` | the body face, when the theme used one family |
@@ -57,6 +58,29 @@ measured home requests the same files as an unset site. See
 
 The font hosts stay preconnected. The text-face sheet is still inserted
 after the first paint, with `display=swap`.
+
+## Type roles and layout tokens
+
+The default theme is Architectural Ledger (`ADR-001`). Brazilian Ledger is
+the palette-file alias recorded in `DESIGN.md`.
+
+`shared.yml` `type` names semantic roles. Each value is a ledger step
+(`page`, `card_lg`, `card`, `section`, `dek`, `body`, `meta`, `label`).
+The shell emits `--type-role-identity`, `--type-role-page-title`,
+`--type-role-featured`, `--type-role-headline`, `--type-role-section`,
+`--type-role-intro`, `--type-role-body`, `--type-role-meta`,
+`--type-role-caption`, and `--type-role-label`. Those roles alias the
+existing `--type-*` sizes, so the home ladder in `PLT-AC-65` and
+`PLT-AC-136` does not move.
+
+`shared.yml` `layout` emits `--layout-gutter`, `--layout-gutter-phone`,
+`--layout-measure`, `--layout-shell`, `--layout-section-y`,
+`--layout-section-y-wide`, `--layout-gap`, `--layout-gap-wide`, and the
+`--bp-*` breakpoints. `--reading-measure` resolves to `--layout-measure`
+(45rem). `--gutter`, `--gutter-mobile`, and `--space-*` stay in place.
+
+A site `shared.yml` may rebind a role to another ledger step or change a
+layout length. Omitted keys keep the gem defaults.
 
 ## Canvas
 
