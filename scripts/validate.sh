@@ -93,6 +93,7 @@ TESTS=(
   scripts/test/test-parallel-content-publish.rb
   scripts/test/test-mobile-density-home-measure.rb
   scripts/test/test-regression-gate.rb
+  scripts/test/test-editorial-tokens.rb
 )
 
 failed=0
