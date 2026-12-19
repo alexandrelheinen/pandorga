@@ -232,6 +232,21 @@ html {
   --leading-body: 1.5;
   --leading-prose: 1.6;
 
+  /* Semantic roles alias the ledger steps (PLT-AC-141). Theme vars may
+     rebind a role when shared.yml names a different step. */
+  --type-role-identity: var(--type-page);
+  --type-role-page-title: var(--type-page);
+  --type-role-featured: var(--type-card-lg);
+  --type-role-headline: var(--type-card);
+  --type-role-section: var(--type-section);
+  --type-role-intro: var(--type-dek);
+  --type-role-body: var(--type-body);
+  --type-role-meta: var(--type-meta);
+  --type-role-caption: var(--type-dek);
+  --type-role-label: var(--type-label);
+  --layout-measure: 45rem;
+  --reading-measure: var(--layout-measure);
+
   --weight-display: 400;
   --weight-title: 400;
   --weight-body: 300;
@@ -701,6 +716,17 @@ html[data-theme="light"] {
   --space-3xl: 4.5rem;
   --gutter: 2rem;
   --gutter-mobile: 1rem;
+  --layout-gutter: var(--gutter);
+  --layout-gutter-phone: var(--gutter-mobile);
+  --layout-shell: 80rem;
+  --layout-section-y: var(--space-2xl);
+  --layout-section-y-wide: var(--space-3xl);
+  --layout-gap: var(--space-md);
+  --layout-gap-wide: var(--space-lg);
+  --bp-sm: 640px;
+  --bp-md: 768px;
+  --bp-lg: 1024px;
+  --bp-xl: 1280px;
 
   /* The two canonical shard polygons. Every accent uses one of these; the
      five ad hoc variants the old home and CV panels carried went out with
