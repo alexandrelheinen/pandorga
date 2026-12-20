@@ -8,7 +8,7 @@ includes when a token already exists.
 
 | File | Role |
 |---|---|
-| `_data/themes/light.yml` | Light palette (default Architectural Ledger colours) |
+| `_data/themes/light.yml` | Light palette (default Brazilian Ledger colours) |
 | `_data/themes/dark.yml` | Dark palette |
 | `_data/themes/shared.yml` | Fonts, motion, geometry, type roles, and layout tokens shared by both palettes |
 
@@ -61,8 +61,7 @@ after the first paint, with `display=swap`.
 
 ## Type roles and layout tokens
 
-The default theme is Architectural Ledger (`ADR-001`). Brazilian Ledger is
-the palette-file alias recorded in `DESIGN.md`.
+The default theme is documented as Brazilian Ledger. `DESIGN.md` stays titled Brazilian Ledger. ADR-001 froze the v0.1 name as Architectural Ledger and stays unchanged. CSS headers may still say Architectural Ledger. Theme file keys and `shell_theme` stay unchanged. Both names refer to the same system.
 
 `shared.yml` `type` names semantic roles. Each value is a ledger step
 (`page`, `card_lg`, `card`, `section`, `dek`, `body`, `meta`, `label`).

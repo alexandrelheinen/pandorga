@@ -114,7 +114,8 @@ spec = ROOT.join("docs/spec.md").read
 end
 
 theming = ROOT.join("docs/theming.md").read
-fail!("theming.md does not name Architectural Ledger") unless theming.include?("Architectural Ledger")
+fail!("theming.md does not name Brazilian Ledger") unless theming.include?("Brazilian Ledger")
+fail!("theming.md does not keep the ADR-001 Architectural Ledger name") unless theming.include?("Architectural Ledger")
 fail!("theming.md still lists Cinzel Decorative as the gem default") if theming.include?("Cinzel Decorative")
 fail!("theming.md still lists Newsreader as the gem default") if theming.include?("Newsreader")
 fail!("theming.md does not mention the shared type map") unless theming.include?("type")
@@ -124,8 +125,18 @@ fail!("theming.md does not mention the shared layout map") unless theming.includ
 end
 
 design = ROOT.join("DESIGN.md").read
-fail!("DESIGN.md does not record Architectural Ledger") unless design.include?("Architectural Ledger")
+fail!("DESIGN.md title is not Brazilian Ledger") unless design.include?('name: "Brazilian Ledger"')
+fail!("DESIGN.md does not keep the Architectural Ledger CSS-header name") unless design.include?("Architectural Ledger")
 fail!("DESIGN.md does not record the semantic type roles") unless design.include?("--type-role-featured")
 fail!("DESIGN.md does not record --layout-measure") unless design.include?("--layout-measure")
+
+feature = ROOT.join("docs/features/editorial-maturity.md").read
+fail!("editorial maturity note does not record the settled featured field") unless feature.include?("optional `featured` field")
+fail!("editorial maturity note does not record Brazilian Ledger") unless feature.include?("Brazilian Ledger")
+fail!("editorial maturity note does not record the 44 px target") unless feature.include?("44 px")
+fail!("editorial maturity note does not record the 320 px overflow permission") unless feature.include?("320 px")
+
+decisions = ROOT.join("docs/decisions.md").read
+fail!("decisions.md is missing ADR-007") unless decisions.include?("ADR-007")
 
 puts "PASS test-editorial-tokens"

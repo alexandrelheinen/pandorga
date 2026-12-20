@@ -3,6 +3,26 @@
 ADR-style log for constraints that diverge from or freeze choices in
 [spec.md](spec.md). Newest first.
 
+## ADR-007: Brazilian Ledger document name and P2/P6 editorial choices
+
+Date: 2026-12-20  
+Status: accepted  
+Refs: `PLT-AC-143`, `PLT-AC-144`, `PLT-AC-148`, [features/editorial-maturity.md](features/editorial-maturity.md)
+
+`DESIGN.md` stays titled Brazilian Ledger. Platform docs use Brazilian
+Ledger as the preferred document name. `ADR-001` keeps its accepted
+Architectural Ledger wording. Theme file keys and `shell_theme` stay
+unchanged. The two names refer to one design system.
+
+P2 shall add an optional `featured` field. An omitted field keeps the
+current session draw, field-backed rendering, and Studio compatibility.
+
+P6 shall raise theme, menu, chip, and text call-to-action targets to
+44 px for WCAG 2.2 AA, and shall write the spec and ADR update that
+supersedes the 2.25 rem rule in `PLT-AC-49` and `PLT-AC-113`. P6 may
+adjust the phone draft grid or title wrap to fix the consuming-site
+320 px home overflow, and shall keep the `PLT-AC-49` clamp counts.
+
 ## ADR-006: Home portrait draw and title step
 
 Date: 2026-12-10  

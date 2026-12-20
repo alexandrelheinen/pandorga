@@ -473,10 +473,11 @@ Source of truth for the values above:
 | Print | [`assets/css/cv-print.css`](assets/css/cv-print.css) |
 | Shell chrome | [`_layouts/shell.html`](_layouts/shell.html) |
 
-A note on names. The platform default theme is the **Architectural Ledger**
-(`ADR-001`, `docs/theming.md`). The palette files and this document still
-use **Brazilian Ledger** as the palette-file alias. They are the same
-design system.
+A note on names. This document stays titled **Brazilian Ledger**. That is
+the preferred document name. `ADR-001` recorded the v0.1 default as
+Architectural Ledger and stays unchanged. CSS headers and the block
+library may still say Architectural Ledger. Theme file keys and
+`shell_theme` stay unchanged. The two names refer to one design system.
 
 ---
 
@@ -1376,11 +1377,11 @@ as enforced by [`_plugins/lib/tag_validator.rb`](_plugins/lib/tag_validator.rb):
 Recorded so the next pass resolves them deliberately rather than re-copying
 them.
 
-1. **Two names for one system.** `_data/themes/*.yml` says "Brazilian Ledger";
-   `base.css`, `cv-print.css` and every `ledger/*.css` header say
-   "Architectural Ledger". `ADR-001` and `docs/theming.md` use Architectural
-   Ledger as the platform name. Brazilian Ledger remains the palette-file
-   alias. Whether this document title changes is an owner decision.
+1. **Two names for one system.** `_data/themes/*.yml` and this document
+   say "Brazilian Ledger". `base.css`, `cv-print.css` and every
+   `ledger/*.css` header say "Architectural Ledger". The preferred
+   document name is Brazilian Ledger. `ADR-001` keeps its Architectural
+   Ledger wording. Theme file keys stay unchanged.
 2. **The block library is not yet the only source of cards.** Five layouts
    still hand-build card or row markup — see *Where the library is not yet the
    only source*. The sources card and the CV's `renderProduct` are archive

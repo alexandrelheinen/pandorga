@@ -24,7 +24,7 @@ In for this note:
 
 - Baseline findings, strengths, and items that stay untouched.
 - The P1 token and typography contract.
-- Planned identifiers and ADR needs for P2 through P7.
+- Planned identifiers and the settled decisions for P2 through P6.
 
 Out for this change set:
 
@@ -180,18 +180,19 @@ should consume.
 - The 2 px featured rule in `PLT-AC-49`.
 - Detail meta and action layout in `PLT-AC-71`.
 - Lighthouse policy in `PLT-AC-24` / `PLT-AC-26`.
-- `ADR-001` default theme name Architectural Ledger, and `ADR-006` hero
-  draw and title step.
+- `ADR-001` history, including its Architectural Ledger wording, and
+  `ADR-006` hero draw and title step.
+- Theme file keys, `shell_theme`, and the `DESIGN.md` title Brazilian
+  Ledger.
 - Public URLs, the seven template keys, and field-backed rendering.
 
 ## Naming
 
-`ADR-001` and `docs/theming.md` call the default theme Architectural
-Ledger. `DESIGN.md` and `_data/themes/light.yml` still say Brazilian
-Ledger. DESIGN.md already notes that the two names refer to one system.
-P1 records Architectural Ledger as the platform name and Brazilian Ledger
-as the palette-file alias. A rename of the DESIGN.md title is an owner
-decision, not a silent rewrite.
+The owner prefers Brazilian Ledger. `DESIGN.md` stays titled Brazilian
+Ledger. `docs/theming.md` uses that preferred document name. `ADR-001`
+keeps its accepted Architectural Ledger wording. CSS headers and the
+block library may still say Architectural Ledger. Theme file keys and
+`shell_theme` stay unchanged. The two names refer to one design system.
 
 ## Featured metadata, field-backed rendering, and Studio
 
@@ -202,12 +203,12 @@ finishes (`PLT-AC-22`). Home projects no longer use a specimen card
 (`PLT-AC-88`).
 
 P2 must not infer primary or secondary importance from date or collection
-alone. If editorial priority needs a field, the proposal is:
+alone. The owner accepted an optional `featured` field for P2:
 
 - Optional `featured: true` on a writing or project entry, default absent.
-- Optional `featured_rank` only if more than one primary slot is approved.
-- Absent field keeps today's session draw, so existing sites need no
-  migration.
+- Optional `featured_rank` only if more than one primary slot is needed.
+- When the field is omitted, the current session draw stays, so existing
+  sites need no migration.
 - Empty or false renders no Featured badge and no reserved gap.
 - Studio schema gains the field as optional, with `keep_empty` only if an
   explicit false must be stored.
@@ -215,7 +216,7 @@ alone. If editorial priority needs a field, the proposal is:
 - The renderer still draws no badge without the supporting field or the
   existing draw result.
 
-That field is a P2 ADR. P1 does not add it.
+P1 does not add the field. P2 implements it.
 
 ## Phase plan
 
@@ -232,20 +233,25 @@ That field is a P2 ADR. P1 does not add it.
 P2 through P7 identifiers are reserved here so later work does not reuse
 them. Those phases are not implemented in this change.
 
-### ADR proposals before P2-P6
+### Settled decisions
 
-1. Featured field. Accept or reject optional `featured` before P2 changes
-   selection. Until then the session draw stays.
-2. DESIGN.md title. Keep Brazilian Ledger as the document name, or align
-   the title with Architectural Ledger.
-3. Touch target size. Decide whether P6 raises theme, menu, chips, and
-   text CTAs to 44 px, which would supersede the 2.25 rem rule in
-   `PLT-AC-49` / `PLT-AC-113`.
-4. Home draft overflow at 320 px. Confirm that P6 may change the phone
-   draft grid or title wrap without changing `PLT-AC-49` clamp counts.
+1. Optional `featured` field. Accepted. P2 adds an optional,
+   backward-compatible `featured` field. An omitted field keeps the
+   current fallback draw, field-backed rendering, and Studio
+   compatibility.
+2. Ledger naming. Brazilian Ledger. `DESIGN.md` stays titled Brazilian
+   Ledger. Docs use that preferred name. `ADR-001` history stays
+   unchanged. Theme file and config keys stay unchanged.
+3. Touch targets in P6. Raise theme, menu, chip, and text call-to-action
+   targets to 44 px for WCAG 2.2 AA. P6 records the change in the spec
+   and an ADR that supersedes the 2.25 rem rule in `PLT-AC-49` and
+   `PLT-AC-113`.
+4. Consuming-site 320 px overflow in P6. Accepted. P6 may adjust the
+   phone draft grid or title wrap to fix the overflow and shall keep the
+   `PLT-AC-49` clamp counts.
 
-No ADR is required to start P1. P1 aliases existing sizes and does not
-change the ladder.
+P1 aliases existing sizes and does not change the ladder. P6 writes the
+touch-target ADR when that phase starts.
 
 ## P1 acceptance criteria
 
