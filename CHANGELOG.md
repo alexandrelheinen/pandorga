@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 2.7.0 - 2026-12-20
+
+- P0 records the editorial baseline for `examples/full` and the consuming site in `docs/features/editorial-maturity.md`. Measurements cover hierarchy, type, navigation, and mobile layout. Screenshots were not taken.
+- P1 adds semantic type roles and layout tokens. `--type-role-*` aliases the current ledger steps. `--layout-*`, `--bp-*`, and `--reading-measure` name gutters, measure, section spacing, gaps, and breakpoints. Computed title and body sizes stay on the current ladder. `pandorga.fonts` and `shell_theme` stay unchanged.
+- ADR-007 records the settled decisions from #119: Brazilian Ledger as the preferred document name, an optional `featured` field for P2, 44 px touch targets in P6, and the 320 px overflow repair in P6. P2 through P7 stay follow-up work. Refs #118.
+
 ## 2.6.0
 
 - Studio AI Proof (Correct and Refine) uses a provider-agnostic OpenAI-compatible Chat Completions client instead of Gemini. Defaults target NVIDIA NIM (`nvidia/nemotron-3-ultra-550b-a55b`). Configure `STUDIO_LLM_API_KEY` (and optional `STUDIO_LLM_*`); delete `GEMINI_*` after deploy. The Studio SPA maps provider errors to plain messages, retry, and a rate-limit countdown.
