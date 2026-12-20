@@ -13,6 +13,16 @@ is `Pandorga::VERSION` (`lib/pandorga/version.rb`).
 
 Read [CHANGELOG.md](../CHANGELOG.md) before you bump.
 
+## Editorial type roles and layout tokens (2.7.0)
+
+Backward compatible. No new required `pandorga:` key. The theme emits
+`--type-role-*`, `--layout-*`, `--bp-*`, and `--reading-measure`. Existing
+`--type-*`, `--gutter`, and `--space-*` names stay, and computed sizes stay
+on the current ladder. A site `_data/themes/shared.yml` may rebind a role
+or layout token. Omitted keys keep the gem defaults. See
+[features/editorial-maturity.md](features/editorial-maturity.md) and
+[theming.md](theming.md).
+
 ## Studio OpenAI-compatible AI Proof (2.6.0)
 
 Correct and Refine call an OpenAI-compatible Chat Completions API. Set
@@ -399,7 +409,7 @@ Consumer sites should pin a release tag, not `main`:
 gem "pandorga", "~> 2.0"
 
 # Or pin a GitHub release tag
-gem "pandorga", github: "alexandrelheinen/pandorga", tag: "v2.6.0"
+gem "pandorga", github: "alexandrelheinen/pandorga", tag: "v2.7.0"
 ```
 
 After a bump, run `bundle update pandorga` and commit `Gemfile.lock`. Host
@@ -449,7 +459,7 @@ Manual publish (optional, local MFA may apply):
 
 ```bash
 mise exec -- gem build pandorga.gemspec
-mise exec -- gem push pandorga-2.6.0.gem
+mise exec -- gem push pandorga-2.7.0.gem
 ```
 
 ## Android shell (1.2+)
