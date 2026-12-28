@@ -10,6 +10,9 @@ Guidance for AI coding agents working in the **pandorga** platform repository.
 @.guidelines/languages/rb.md
 @.guidelines/languages/js.md
 @.guidelines/languages/sh.md
+@.guidelines/languages/html.md
+@.guidelines/languages/wrangler.md
+@.guidelines/skills/AGENTS.md
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/spec.md](docs/spec.md).
 Decisions that freeze open questions live in [docs/decisions.md](docs/decisions.md).
