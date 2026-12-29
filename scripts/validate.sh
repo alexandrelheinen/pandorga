@@ -134,6 +134,11 @@ if ! node scripts/test/test-visual-site-root.cjs; then
   failed=1
 fi
 
+echo "-- scripts/test/test-visual-screenshot-serial.cjs"
+if ! node scripts/test/test-visual-screenshot-serial.cjs; then
+  failed=1
+fi
+
 echo "-- scripts/test/test-poster-srcset.mjs"
 if ! node scripts/test/test-poster-srcset.mjs; then
   failed=1

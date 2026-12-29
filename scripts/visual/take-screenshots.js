@@ -39,7 +39,11 @@ async function main() {
 
   try {
     const executing = new Set();
-    const CONCURRENCY_LIMIT = 5;
+    // Capture one page at a time. With five concurrent captures, full-page
+    // screenshots intermittently hit the CDP protocol timeout, and a capture
+    // taken while a client-rendered detail page is still growing records only
+    // the viewport.
+    const CONCURRENCY_LIMIT = 1;
 
     for (const pageConfig of pages) {
       const task = async () => {
