@@ -4,7 +4,7 @@
 // Takes the static page list from visual-inspection-pages.json, appends the most
 // recent article and post (from content/), and writes site-pages.json.
 //
-// Usage (run from repo root):
+// Usage (run from the site root, or set PANDORGA_SITE_ROOT):
 //   node scripts/visual/build-site-pages-json.js [outputFile]
 //
 // Arguments:
@@ -16,7 +16,12 @@ const path = require('path');
 const fs = require('fs');
 const { execSync } = require('child_process');
 
-const REPO_ROOT = path.resolve(path.join(__dirname, '..', '..'));
+const { GEM_ROOT, resolveSiteRoot, pagesConfigPath } = require('./site-root');
+
+// The consuming site root: PANDORGA_SITE_ROOT, else the working directory when
+// this script runs from the installed gem, else the gem checkout.
+const REPO_ROOT = resolveSiteRoot();
+const GIT_CHRONOLOGY = path.join(GEM_ROOT, '_plugins', 'git_chronology.rb');
 const CONTENT_ROOT = path.join(REPO_ROOT, 'content');
 const ARTICLES_DIR = path.join(CONTENT_ROOT, 'collections', 'articles');
 const POSTS_DIR = path.join(CONTENT_ROOT, 'collections', 'posts');
@@ -25,8 +30,8 @@ function gitChronology(repoRelativePath, type) {
   const quotedPath = repoRelativePath.replace(/'/g, "'\\''");
   const quotedType = type.replace(/'/g, "'\\''");
   const raw = execSync(
-    `bundle exec ruby -rjson -e "require_relative '_plugins/git_chronology'; puts JSON.generate(GitChronology.chronology_for(ARGV[0], type: ARGV[1]))" -- '${quotedPath}' '${quotedType}'`,
-    { cwd: REPO_ROOT, encoding: 'utf8' }
+    `bundle exec ruby -rjson -e "require ENV.fetch(%q{PANDORGA_GIT_CHRONOLOGY}); puts JSON.generate(GitChronology.chronology_for(ARGV[0], type: ARGV[1]))" -- '${quotedPath}' '${quotedType}'`,
+    { cwd: REPO_ROOT, encoding: 'utf8', env: { ...process.env, PANDORGA_GIT_CHRONOLOGY: GIT_CHRONOLOGY } }
   ).trim();
   const chronology = JSON.parse(raw || '{}');
   return {
@@ -65,7 +70,7 @@ function main() {
   const outputFile = path.resolve(process.argv[2] || path.join(REPO_ROOT, 'site-pages.json'));
 
   const cfg = JSON.parse(
-    fs.readFileSync(path.join(__dirname, 'visual-inspection-pages.json'), 'utf8')
+    fs.readFileSync(pagesConfigPath(REPO_ROOT), 'utf8')
   );
 
   const latestArticleSlug = latestMarkdownSlug(ARTICLES_DIR, 'content/collections/articles');

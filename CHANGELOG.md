@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The visual inspection page builders resolve the consuming site root from `PANDORGA_SITE_ROOT`, or from the working directory when the gem checkout has no `content/`. They read that site's `content/collections` and `scripts/visual/visual-inspection-pages.json`, and derive article and post chronology from that site's Git history.
+
 ## 2.7.0 - 2026-12-20
 
 - P0 records the editorial baseline for `examples/full` and the consuming site in `docs/features/editorial-maturity.md`. Measurements cover hierarchy, type, navigation, and mobile layout. Screenshots were not taken.
