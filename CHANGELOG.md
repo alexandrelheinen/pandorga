@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 2.7.1 - 2026-12-29
+
 - The visual inspection page builders resolve the consuming site root from `PANDORGA_SITE_ROOT`, or from the working directory when the gem checkout has no `content/`. They read that site's `content/collections` and `scripts/visual/visual-inspection-pages.json`, and derive article and post chronology from that site's Git history.
 
 ## 2.7.0 - 2026-12-20
