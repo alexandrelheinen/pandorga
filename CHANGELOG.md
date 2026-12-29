@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 2.7.2 - 2026-12-29
+
 - Visual inspection screenshots are captured one page at a time, which avoids intermittent `Page.captureScreenshot` timeouts and viewport-only captures of pages that are still rendering.
 
 ## 2.7.1 - 2026-12-29

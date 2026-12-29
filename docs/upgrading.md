@@ -13,6 +13,10 @@ is `Pandorga::VERSION` (`lib/pandorga/version.rb`).
 
 Read [CHANGELOG.md](../CHANGELOG.md) before you bump.
 
+## Visual inspection screenshots (2.7.2)
+
+Backward compatible. Visual inspection captures screenshots one page at a time. No configuration change is required.
+
 ## Visual inspection site root (2.7.1)
 
 Backward compatible. The visual inspection page builders read the consuming site's content, page list, and Git history when a consuming site runs them from the installed gem. Set `PANDORGA_SITE_ROOT` to the site root if the builders run from another working directory.
@@ -413,7 +417,7 @@ Consumer sites should pin a release tag, not `main`:
 gem "pandorga", "~> 2.0"
 
 # Or pin a GitHub release tag
-gem "pandorga", github: "alexandrelheinen/pandorga", tag: "v2.7.1"
+gem "pandorga", github: "alexandrelheinen/pandorga", tag: "v2.7.2"
 ```
 
 After a bump, run `bundle update pandorga` and commit `Gemfile.lock`. Host
@@ -463,7 +467,7 @@ Manual publish (optional, local MFA may apply):
 
 ```bash
 mise exec -- gem build pandorga.gemspec
-mise exec -- gem push pandorga-2.7.1.gem
+mise exec -- gem push pandorga-2.7.2.gem
 ```
 
 ## Android shell (1.2+)
